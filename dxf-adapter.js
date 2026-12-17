@@ -12,6 +12,17 @@ function fixText(e) {
 }
 function fixEntity(e) {
   switch (e.type) {
+    case '3DFACE':
+      if (!e.corner1 && e.vertices) { [e.corner1, e.corner2, e.corner3, e.corner4] = e.vertices; }
+      if (e.flag === undefined) e.flag = e.edgeFlag ?? e.invisibleEdge ?? 0;
+      break;
+    case 'POLYLINE': {
+      // old-style polyline: 3D (flag 8), mesh (16/64, not drawn) or 2D
+      const f = e.flag || 0;
+      e.type = f & 8 ? 'POLYLINE3D' : (f & 16 || f & 64) ? 'POLYLINE_MESH' : 'POLYLINE2D';
+      for (const v of e.vertices || []) { v.bulge = v.bulge || 0; }
+      break;
+    }
     case 'LWPOLYLINE': e.flag = ((e.flag || 0) & 1 ? 512 : 0) | ((e.flag || 0) & 128 ? 256 : 0); break;
     case 'ARC': e.startAngle = rad(e.startAngle); e.endAngle = rad(e.endAngle); break;
     case 'INSERT': e.rotation = rad(e.rotation || 0); break;
@@ -79,5 +90,5 @@ export function dxfToDb(d) {
   // R12-style DXF: entities have no owner — keep them all in model space
   for (const e of entities) if (!e.ownerBlockRecordSoftId && ms) e.ownerBlockRecordSoftId = ms.handle;
   const layouts = d.objects?.byName?.LAYOUT || [];
-  return { header, tables, entities, objects: { LAYOUT: layouts }, blocks };
+  return { lwHundredths: true, header, tables, entities, objects: { LAYOUT: layouts }, blocks };
 }

@@ -211,6 +211,15 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
 .layouts button[aria-selected="true"] { color: var(--ink); border-top-color: var(--accent); background: var(--bg); }
 .status .grow { flex: 1; }
 .status span { white-space: nowrap; }
+.skipwrap { position: relative; display: flex; align-items: center; height: 100%; }
+.skipbtn { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); border-radius: 4px; font: 500 11px var(--f-label); padding: 2px 8px; white-space: nowrap; }
+.skippop { position: absolute; bottom: 30px; right: 0; width: min(380px, 90vw); max-height: 50vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); z-index: 40; font: 13px var(--f-ui); color: var(--ink); }
+.skippop p { margin: 0; padding: 10px 12px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); white-space: normal; }
+.skippop .sr { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.skippop .sr .k { flex: 1; min-width: 0; white-space: normal; }
+.skippop .sr .n { font: 12px var(--f-mono); color: var(--muted); }
+.unitsel { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.unitsel select { font: 12px var(--f-mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; height: 22px; padding: 0 4px; }
 
 /* export dialog */
 .modal { position: fixed; inset: 0; z-index: 40; background: rgba(10, 14, 17, .55); display: flex; align-items: center; justify-content: center; padding: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -221,6 +230,12 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
 .form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .form label { display: flex; flex-direction: column; gap: 4px; font: 500 11px var(--f-label); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); min-width: 0; }
 .form select, .form input:not([type="checkbox"]) { height: 32px; border-radius: var(--r); border: 1px solid var(--line); background: var(--bg); padding: 0 8px; font: 13px var(--f-ui); text-transform: none; letter-spacing: 0; color: var(--ink); width: 100%; min-width: 0; }
+.arealab { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.arearow { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+.arearow select { flex: 1 1 auto; }
+.dragbtn { flex: none; width: 34px; height: 32px; border-radius: var(--r); border: 1px solid var(--line); background: var(--bg); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.dragbtn:hover { border-color: var(--accent); color: var(--accent); }
+.dragbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .form .chk { flex-direction: row; align-items: center; gap: 8px; font: 13px var(--f-ui); text-transform: none; letter-spacing: 0; color: var(--ink); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .inline { display: flex; align-items: center; gap: 6px; font: 13px var(--f-mono); color: var(--ink); text-transform: none; }
@@ -228,6 +243,15 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
 .seg button { border: 0; background: var(--bg); padding: 8px; font: 500 13px var(--f-label); color: var(--muted); }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.sheetpick { display: flex; flex-direction: column; gap: 6px; }
+.sheetlist { max-height: 180px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+.sheetlist label { flex-direction: row; align-items: center; gap: 8px; padding: 5px 8px; font: 13px var(--f-ui); text-transform: none; letter-spacing: 0; color: var(--ink); border-bottom: 1px solid var(--line); cursor: pointer; }
+.sheetlist label:last-child { border-bottom: 0; }
+.sheetlist .sn { font: 11px var(--f-mono); color: var(--muted); width: 22px; flex: none; }
+.sheetlist .st { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item[data-sheet] { cursor: pointer; }
+.item .act { border: 1px solid var(--line); background: var(--panel); border-radius: 3px; font: 500 10px var(--f-label); text-transform: uppercase; letter-spacing: .05em; padding: 2px 6px; color: var(--muted); }
+.item .act:hover { border-color: var(--accent); color: var(--ink); }
 .pv { display: flex; flex-direction: column; gap: 8px; align-items: center; min-width: 0; }
 .pv canvas { max-width: 100%; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); border-radius: 2px; }
 .pv .note { text-align: center; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
@@ -259,6 +283,27 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
   .mcard { width: 260px; }
 }
 @media (max-width: 520px) { .brand span { display: none; } .tools .sep { display: none; } .tbtn { min-width: 32px; padding: 0 6px; } .primary .lbl { display: none; } .primary { padding: 0 9px; } }
+/* hover / mark helpers */
+.layer.cur { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.lnk { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+.simchip { display: flex; align-items: center; gap: 8px; font: 12px var(--f-label); background: var(--panel); color: var(--ink); border: 1px solid var(--accent); border-radius: 6px; padding: 4px 4px 4px 10px; box-shadow: var(--shadow); }
+.simchip b { font-weight: 600; }
+.mcard .tot { padding: 6px 12px; font: 12px var(--f-mono); color: var(--muted); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; }
+.mcard .tot b { color: var(--ink); font-weight: 500; }
+.mcard li { cursor: pointer; }
+.mcard li:hover { background: var(--panel-2); }
+/* minimap */
+.mini { position: absolute; right: 12px; bottom: 12px; border: 1px solid rgba(255,255,255,.22); border-radius: 6px; box-shadow: var(--shadow); cursor: pointer; touch-action: none; background: var(--sheet-dark-2); }
+.stage.paper .mini { border-color: rgba(0,0,0,.2); background: var(--sheet-paper-2); }
+@media (max-width: 700px) { .mini { display: none; } }
+/* shortcut help */
+.mbox.keys { width: min(520px, 100%); }
+.keysbody { padding: 8px 16px 16px; overflow: auto; }
+.keysbody h4 { margin: 12px 0 4px; font: 600 11px var(--f-label); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.keysbody dl { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; margin: 0; }
+.keysbody dt { text-align: right; }
+.keysbody dd { margin: 0; }
+.keysbody kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; font: 500 12px var(--f-mono); background: var(--panel-2); text-align: center; }
 </style>
 </head>
 <body>
@@ -335,10 +380,13 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
         <header><span id="mTitle">Distance</span><button class="ibtn x" id="mClose" aria-label="Close measuring"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
         <div class="live"><span class="v" id="mVal">—</span><span class="s" id="mSub"></span><span class="how" id="mHow"></span></div>
         <ul id="mList"></ul>
-        <div class="foot"><label><input type="checkbox" id="snapOn" checked> Snap to points</label><button class="sbtn" id="mClear" style="margin-left:auto">Clear</button></div>
+        <div class="tot" id="mTot" hidden></div>
+        <div class="foot"><label><input type="checkbox" id="snapOn" checked> Snap to points</label><button class="sbtn" id="mCopy" style="margin-left:auto">Copy</button><button class="sbtn" id="mClear">Clear</button></div>
       </div>
+      <div class="simchip" id="simChip" hidden><span id="simTxt"></span><button class="ibtn" id="simClear" aria-label="Clear marks"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="hint" id="hint">Drag to pan · Scroll or pinch to zoom · Click a line to inspect it</div>
     </div>
+    <canvas class="mini" id="mini" hidden aria-label="Overview map. Click to move there."></canvas>
     <div class="drop" id="drop" hidden>Drop a DWG or DXF file to open it</div>
     <div class="overlay" id="start">
       <div class="loadcard startcard">
@@ -346,6 +394,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
         <p>Choose a DWG or DXF file, or drop one anywhere on this window. The file is read inside your browser and is never uploaded.</p>
         <button class="primary" id="startOpen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5h6l2 2h8v12z"/></svg>Open DWG or DXF</button>
         <ul><li>DWG from AutoCAD 2000 up to 2018 and later</li><li>ASCII DXF from any CAD program</li></ul>
+        <p class="note" id="appVer">Version 2026.12.17-3</p>
       </div>
     </div>
     <div class="overlay" id="loading" hidden>
@@ -366,10 +415,27 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
   <footer class="status">
     <div class="layouts" id="layouts" role="tablist" aria-label="Layouts"></div>
     <span class="grow"></span>
+    <span class="skipwrap"><button class="skipbtn" id="skipBtn" hidden aria-expanded="false"></button><div class="skippop" id="skipPop" hidden></div></span>
     <span id="coords">x —  y —</span>
     <span id="scale" class="opt"></span>
-    <span id="units" class="opt"></span>
+    <label class="opt unitsel">Units <select id="unitSel" aria-label="Drawing units"><option value="4">mm</option><option value="5">cm</option><option value="6">m</option><option value="1">in</option><option value="2">ft</option><option value="0">unitless</option></select></label>
   </footer>
+</div>
+
+<div class="modal" id="keysDlg" hidden role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+  <div class="mbox keys">
+    <header><h2 id="keysTitle">Keyboard shortcuts</h2><button class="ibtn" id="keysClose" style="margin-left:auto" aria-label="Close shortcuts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="keysbody">
+      <h4>View</h4>
+      <dl><dt><kbd>F</kbd></dt><dd>Zoom to fit the whole drawing</dd><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom in and out</dd><dt>Scroll</dt><dd>Zoom at the cursor</dd><dt>Drag</dt><dd>Pan</dd><dt>Double-click</dt><dd>Zoom in at that spot</dd></dl>
+      <h4>Tools</h4>
+      <dl><dt><kbd>V</kbd></dt><dd>Select and inspect</dd><dt><kbd>D</kbd></dt><dd>Measure distance</dd><dt><kbd>A</kbd></dt><dd>Measure area</dd><dt><kbd>G</kbd></dt><dd>Measure angle</dd><dt><kbd>Enter</kbd></dt><dd>Finish the measurement</dd><dt><kbd>Backspace</kbd></dt><dd>Remove the last point</dd><dt><kbd>Shift</kbd></dt><dd>Hold to place a point without snapping</dd></dl>
+      <h4>Find and export</h4>
+      <dl><dt><kbd>/</kbd></dt><dd>Search text and blocks</dd><dt><kbd>Enter</kbd> <kbd>Shift</kbd>+<kbd>Enter</kbd></dt><dd>Next and previous search match</dd><dt><kbd>E</kbd></dt><dd>Export PDF or image</dd><dt><kbd>Esc</kbd></dt><dd>Cancel, clear the selection and marks</dd><dt><kbd>?</kbd></dt><dd>Show this list</dd></dl>
+      <h4>Panels</h4>
+      <dl><dt>Hover</dt><dd>A layer, sheet, room, block or search result shows where it is</dd><dt>Double-click</dt><dd>A layer zooms to everything on it</dd></dl>
+    </div>
+  </div>
 </div>
 
 <div class="modal" id="exportDlg" hidden role="dialog" aria-modal="true" aria-labelledby="exTitle">
@@ -378,10 +444,13 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
     <div class="mbody">
       <div class="form">
         <div class="seg" role="radiogroup" aria-label="Format"><button type="button" data-fmt="pdf" class="on" role="radio" aria-checked="true">PDF · vector</button><button type="button" data-fmt="png" role="radio" aria-checked="false">PNG image</button></div>
-        <label>Area<select id="exArea"></select></label>
-        <button type="button" class="sbtn" id="exPick" style="align-self:flex-start">Drag an area on the drawing…</button>
+        <div class="arealab"><label for="exArea">Area</label><div class="arearow"><select id="exArea"></select><button type="button" class="dragbtn" id="exPick" title="Drag an area on the drawing" aria-label="Drag an area on the drawing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4.5A1.5 1.5 0 0 1 4.5 3H8M12 3h2M3 12v2M3 18v1.5A1.5 1.5 0 0 0 4.5 21H8M18 3h1.5A1.5 1.5 0 0 1 21 4.5V8M21 11.5v1"/><path d="M12.5 12.5l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor"/></svg></button></div></div>
+        <div class="sheetpick" id="exSheetsBox" hidden>
+          <div class="row-actions"><button type="button" class="sbtn" id="exSheetsAll">Select all</button><button type="button" class="sbtn" id="exSheetsNone">Clear</button><span class="note" id="exSheetsCount"></span></div>
+          <div class="sheetlist" id="exSheetsList"></div>
+        </div>
         <div class="two">
-          <label>Paper<select id="exPaper"><option value="A4">A4 · 297 × 210</option><option value="A3" selected>A3 · 420 × 297</option><option value="A2">A2 · 594 × 420</option><option value="A1">A1 · 841 × 594</option><option value="A0">A0 · 1189 × 841</option></select></label>
+          <label>Paper<select id="exPaper"><option value="auto">Match the sheet</option><option value="A4">A4 · 297 × 210</option><option value="A3" selected>A3 · 420 × 297</option><option value="A2">A2 · 594 × 420</option><option value="A1">A1 · 841 × 594</option><option value="A0">A0 · 1189 × 841</option></select></label>
           <label>Orientation<select id="exOrient"><option value="auto">Match the area</option><option value="l">Landscape</option><option value="p">Portrait</option></select></label>
         </div>
         <div class="two">
@@ -391,6 +460,9 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
         <p class="note" id="exScaleNote"></p>
         <div class="two">
           <label>Colour<select id="exColor"><option value="color">Colour</option><option value="mono">Black and white</option></select></label>
+          <label>Line weights<select id="exLwMode"><option value="drawing" selected>From the drawing</option><option value="uniform">Same for all lines</option></select></label>
+        </div>
+        <div class="two" id="exLineRow" hidden>
           <label>Line weight<select id="exLine"><option value="0.13">Fine · 0.13 mm</option><option value="0.18" selected>Normal · 0.18 mm</option><option value="0.25">Bold · 0.25 mm</option><option value="0.35">Heavy · 0.35 mm</option></select></label>
         </div>
         <div class="two" id="exPngOpts" hidden>
@@ -410,7 +482,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
 </div>
 
 <script type="module">
-import { analyze, FG } from './dwg-model.js';
+import { analyze, detectSheets, FG } from './dwg-model.js?v=2026.12.17-3';
 
 const $ = (s) => document.querySelector(s);
 const cv = $('#cv'); let ctx = cv.getContext('2d');
@@ -433,6 +505,10 @@ try { bg = localStorage.getItem('ark-bg') || 'dark'; } catch { }
 let sel = -1, hover = -1;
 let searchHits = [], searchCur = -1;
 let blockHi = null;        // {b, i}
+let hiMarks = null;        // model-space boxes marked while hovering a room or block in the side panel
+let simMarks = null;       // {s, b}: objects marked with “Mark all” in the inspector
+let selLayer = -1;         // layer of the selected object, highlighted in the Layers tab
+let hiLayer = -1;          // layer hovered in the Layers tab (screen only, never in exports)
 let flash = null;          // {box, until}
 let curView = -1, curRoom = -1;
 const measures = [];       // finished
@@ -444,7 +520,27 @@ let dirty = false, interacting = 0, lastFrame = 0;
 // ---------------- helpers ----------------
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmtN = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-function unit() { return UNIT[model?.meta.units] || { n: 'units', m: null }; }
+let unitOverride = null; // the user's (or our) correction when the file's own unit setting is wrong
+function unit() { return UNIT[unitOverride ?? model?.meta.units] || { n: 'units', m: null }; }
+const unitKey = () => 'ark-units:' + model.meta.fileName;
+function setUnits(v, save) {
+  unitOverride = (v === null || +v === model.meta.units) ? null : +v;
+  if (save) { try { unitOverride === null ? localStorage.removeItem(unitKey()) : localStorage.setItem(unitKey(), String(unitOverride)); } catch { } }
+  $('#unitSel').value = String(unitOverride ?? (UNIT[model.meta.units] ? model.meta.units : 0));
+  updateScale(); updateMeasureCard(); if (sel >= 0) showInspector(sel); if (!$('#exportDlg').hidden) updateExport(); invalidate();
+}
+$('#unitSel').addEventListener('change', (e) => { setUnits(+e.target.value, true); toast('Units set to ' + unit().n + ' for this file.'); });
+// Files often say "inches" while being drawn in millimetres. If every sheet frame is an ISO paper size at a standard scale in mm, use mm.
+function guessUnits() {
+  const u = model.meta.units; if (u === 4 || u === 5 || u === 6 || !sheets.length) return null;
+  const ok = sheets.filter(sh => {
+    const L = Math.max(sh.box[2] - sh.box[0], sh.box[3] - sh.box[1]), S = Math.min(sh.box[2] - sh.box[0], sh.box[3] - sh.box[1]);
+    if (Object.values(PAPER).some(([pl]) => NICE.some(n => Math.abs(L / (pl * n) - 1) < 0.006))) return true;
+    // ISO A-series proportion (√2) is a metric paper format; at hundreds of units wide it cannot be an inch sheet at full size
+    return L > 100 && Math.abs(L / S / Math.SQRT2 - 1) < 0.005;
+  });
+  return ok.length === sheets.length ? 4 : null;
+}
 function fmtLen(v) {
   const u = unit();
   if (u.m == null) return [fmtN(v, 2) + ' units', ''];
@@ -488,7 +584,7 @@ function invalidate() { if (!dirty) { dirty = true; requestAnimationFrame(frame)
 function frame() { if (dirty) render(); }
 
 // ---------------- loading ----------------
-const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js?v=2026.12.17-3', import.meta.url), { type: 'module' });
 let loadT0 = 0, steps = [];
 function step(label) {
   const ul = $('#steps');
@@ -526,29 +622,55 @@ const TEXT_FONT = '100px "IBM Plex Sans Condensed", "Arial Narrow", sans-serif';
 const mctx = document.createElement('canvas').getContext('2d');
 function measureText(s) { return mctx.measureText(s).width; }
 
+// Chinese, Japanese and Korean characters: AutoCAD's big fonts draw each one in a square cell about one text height wide.
+const CJK = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]/;
+const CJK_G = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]/g;
+// Split into wrap units: whitespace runs, single CJK characters, and runs of other characters (words).
+const wrapUnits = (s) => s.match(/\s+|[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]|[^\s\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]+/g) || [];
 function layoutText(t) {
   // local frame: x right along text, y up; units = drawing units before wf
-  const K = (hf) => (t.h * hf / 0.7) / 100; // font scale so that cap height ≈ h
+  const K = (hf, str, fk) => {
+    const base = (t.h * hf / 0.7) / 100; // font scale so that cap height ≈ h
+    const n = (str.match(CJK_G) || []).length;
+    if (!n || fk === 'ttf') return base; // TrueType Chinese fonts are drawn at full size
+    // shrink lines that are mostly CJK so each character is about one text height wide, as AutoCAD draws them
+    const share = n / Math.max(1, str.replace(/\s/g, '').length);
+    return base * (1 - 0.3 * share);
+  };
   let lines = [];
+  const fits = (str, k, wmax) => measureText(str) * k <= wmax;
   for (const l of t.lines) {
-    const hf = l.hf || 1, k = K(hf);
+    const hf = l.hf || 1, k0 = K(hf, l.text || '', l.fk), kx = k0 * (l.wf || 1); // kx: horizontal scale incl. inline \W width factor
+    const k = kx; // wrapping measures the real (scaled) width
     const wmax = t.mw ? t.mw / (t.wf || 1) : 0;
-    if (wmax > 0 && l.text && measureText(l.text) * k > wmax * 1.02) {
-      const words = l.text.split(/(\s+)/); let cur = '';
-      for (const w of words) {
-        const nx = cur + w;
-        if (cur.trim() && measureText(nx.trimEnd()) * k > wmax) { lines.push({ s: cur.trimEnd(), hf, k }); cur = w.trimStart(); }
-        else cur = nx;
+    const L = (s2) => ({ s: s2, hf, k: k0, kx, lh: l.lh || hf, fk: l.fk });
+    if (wmax > 0 && l.text && !fits(l.text, k, wmax * 1.02)) {
+      let cur = '';
+      for (let u of wrapUnits(l.text)) {
+        if (!cur.trim() && /^\s+$/.test(u) && lines.length && cur === '') continue;
+        const noStart = /^[，。、；：！？）」』】》〉,.;:!?)\]}%]$/.test(u); // punctuation that may not begin a line
+        if (cur.trim() && !noStart && !fits((cur + u).trimEnd(), k, wmax)) { lines.push(L(cur.trimEnd())); cur = /^\s+$/.test(u) ? '' : u; }
+        else cur += u;
+        // a single word wider than the box: break it by character
+        while (!noStart && !fits(cur, k, wmax) && cur.length > 1) {
+          let i = cur.length - 1; while (i > 1 && !fits(cur.slice(0, i), k, wmax)) i--;
+          lines.push(L(cur.slice(0, i))); cur = cur.slice(i);
+        }
       }
-      lines.push({ s: cur.trimEnd(), hf, k });
-    } else lines.push({ s: l.text, hf, k });
+      if (cur.trim()) lines.push(L(cur.trimEnd()));
+    } else lines.push(L(l.text));
+  }
+  // Fit / Aligned single-line text: scale to the span between its two points (t.fit is in local, pre-width-factor units × wf)
+  if (t.fit > 0 && lines.length === 1 && lines[0].s) {
+    const l = lines[0], w0 = measureText(l.s) * l.kx * (t.wf || 1);
+    if (w0 > 0) { const sc = t.fit / w0; if (t.fm === 3) { l.k *= sc; l.kx *= sc; l.hf *= sc; } else l.kx *= sc; }
   }
   let y = 0, maxW = 0;
   lines.forEach((l, i) => {
-    l.w = measureText(l.s) * l.k;
+    l.w = measureText(l.s) * l.kx;
     maxW = Math.max(maxW, l.w);
-    if (i === 0) y = t.mt ? -t.h * l.hf : 0;
-    else y -= 1.667 * t.h * l.hf * (t.ls || 1);
+    if (i === 0) y = t.mt ? -t.h * l.lh : 0; // MTEXT: first baseline sits one line-height below the top
+    else y -= 1.667 * t.h * (lines[i - 1].lh + l.lh) / 2 * (t.ls || 1); // lines of different heights: space by both
     l.y = y;
   });
   const top = t.mt ? 0 : t.h * (lines[0]?.hf || 1);
@@ -681,6 +803,14 @@ function renderViews() {
   if (!analysis) return;
   let html = `<button class="item" data-fit="1"><svg class="vicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Whole drawing</span></button>`;
   let shown = 0;
+  const shs = sheets.filter(sh => !q || sh.name.toUpperCase().includes(q));
+  if (shs.length) {
+    html += `<div class="grp"><span>Sheets</span><span class="c"><button class="act" data-exall="1" title="Export the sheets as one PDF">Export…</button></span></div>`;
+    for (const sh of shs) {
+      const i = sheets.indexOf(sh); shown++;
+      html += `<div class="item" role="button" tabindex="0" data-sheet="${i}"><svg class="vicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14"/><path d="M16 5v14M16 15h5"/></svg><span class="t" title="${esc(sh.name)}">${sh.n}. ${esc(sh.name)}</span><button class="act" data-exsheet="${i}" title="Export this sheet">Export</button></div>`;
+    }
+  }
   for (const g of viewGroups) {
     const items = g.items.filter(v => !q || v.name.toUpperCase().includes(q) || g.name.toUpperCase().includes(q));
     if (!items.length) continue;
@@ -694,12 +824,18 @@ function renderViews() {
   box.innerHTML = html;
 }
 $('#viewList').addEventListener('click', (e) => {
+  const ex = e.target.closest('[data-exsheet]'); if (ex) { setSpace(0); openExport(null, +ex.dataset.exsheet); return; }
+  if (e.target.closest('[data-exall]')) { setSpace(0); exSheetSel = new Set(sheets.map((_, i) => i)); openExport('sheets'); return; }
+  const shEl = e.target.closest('[data-sheet]');
+  if (shEl) { const sh = sheets[+shEl.dataset.sheet]; setSpace(0); curView = -1; zoomTo(sh.box, 0.02); flash = { box: sh.box, until: performance.now() + 1600 }; renderViews(); closeSheetOnMobile(); invalidate(); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.fit) { setSpace(0); fit(); curView = -1; renderViews(); return; }
   const v = analysis.views[+b.dataset.view]; curView = +b.dataset.view;
   setSpace(0); zoomTo(v.box, 0.06); renderViews(); closeSheetOnMobile();
 });
 $('#viewFilter').addEventListener('input', renderViews);
+hoverList($('#viewList'), '[data-sheet], button[data-view]', (r) => r.dataset.sheet ? [sheets[+r.dataset.sheet].box] : r.dataset.view ? [analysis.views[+r.dataset.view].box] : null);
+$('#viewList').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-sheet]')) { e.preventDefault(); e.target.click(); } });
 
 // layers
 let layerGroupsOpen = {}; let usedOnly = false;
@@ -717,7 +853,7 @@ function renderLayers() {
     if (q && !L.name.toLowerCase().includes(q) && !tr.includes(q)) return;
     const g = layerGroupName(L.name); (rows[g] ||= []).push([L, i, tr]);
   });
-  const row = ([L, i, tr]) => `<div class="layer${layerOn[i] ? '' : ' off'}" data-l="${i}"><button class="eye" data-eye="${i}" aria-label="${layerOn[i] ? 'Hide' : 'Show'} layer ${esc(L.name)}" aria-pressed="${layerOn[i]}">${layerOn[i] ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>'}</button><span class="sw" style="background:${colorFor(L.color)}"></span><span class="nm" title="${esc(L.name)}">${esc(L.name)}${tr ? `<small>${esc(tr)}</small>` : ''}</span><span class="cnt">${L.count ? fmtN(L.count) : ''}</span><button class="solo" data-solo="${i}" title="Show only this layer">Only</button></div>`;
+  const row = ([L, i, tr]) => `<div class="layer${layerOn[i] ? '' : ' off'}${i === selLayer ? ' cur' : ''}" data-l="${i}" title="Click to show or hide · Double-click to zoom to this layer"><button class="eye" data-eye="${i}" aria-label="${layerOn[i] ? 'Hide' : 'Show'} layer ${esc(L.name)}" aria-pressed="${layerOn[i]}">${layerOn[i] ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>'}</button><span class="sw" style="background:${colorFor(L.color)}"></span><span class="nm" title="${esc(L.name)}">${esc(L.name)}${tr ? `<small>${esc(tr)}</small>` : ''}</span><span class="cnt">${L.count ? fmtN(L.count) : ''}</span><button class="solo" data-solo="${i}" title="Show only this layer">Only</button></div>`;
   let html = (rows[''] || []).map(row).join('');
   for (const g of Object.keys(rows)) {
     if (!g) continue;
@@ -736,9 +872,56 @@ $('#layerList').addEventListener('click', (e) => {
   if (b?.dataset.solo !== undefined) { layerOn = layerOn.map((_, i) => i === +b.dataset.solo); afterLayers(); return; }
   if (b?.dataset.g) { layerGroupsOpen[b.dataset.g] = b.getAttribute('aria-expanded') !== 'true'; renderLayers(); return; }
   if (b?.dataset.gall) { const g = b.dataset.gall; model.layers.forEach((L, i) => { if (layerGroupName(L.name) === g) layerOn[i] = b.dataset.v === '1'; }); afterLayers(); return; }
-  if (row) { const i = +row.dataset.l; layerOn[i] = !layerOn[i]; afterLayers(); }
+  if (row) {
+    const i = +row.dataset.l, now = performance.now();
+    // a second click on the same row soon after is a double-click: undo the first toggle and zoom to the layer
+    // (the list re-renders after each click, so the browser's own dblclick event does not fire reliably)
+    if (lastLayerClick.i === i && now - lastLayerClick.t < 400) { lastLayerClick = { i: -1, t: 0 }; zoomToLayer(i); return; } // zooming also switches the layer on
+    lastLayerClick = { i, t: now };
+    layerOn[i] = !layerOn[i]; afterLayers();
+  }
 });
-function afterLayers() { renderLayers(); saveLayers(); invalidate(); if (sel >= 0) showInspector(sel); }
+let lastLayerClick = { i: -1, t: 0 };
+function setHiLayer(i) { if (i === hiLayer) return; hiLayer = i; hiMarks = i >= 0 ? layerMarks(i) : null; invalidate(); }
+// Boxes of the objects on each layer in the current space (cached per space).
+function layerBoxes(i) {
+  const P = prepareSpace(si);
+  if (!P.lb) { P.lb = new Map(); const idx = new Map(model.layers.map((L, j) => [L.name, j])); for (const e of P.sp.ents) { if (!e.b) continue; const j = idx.get(e.l); if (j === undefined) continue; let a = P.lb.get(j); if (!a) P.lb.set(j, a = []); a.push(e.b); } }
+  return P.lb.get(i) || [];
+}
+// The extent of a layer, ignoring stray objects far outside the drawing when some are inside it.
+function layerExtent(i) {
+  let bs = layerBoxes(i); if (!bs.length) return null;
+  const F = model.spaces[si].kind === 'model' ? model.spaces[si].fit : null;
+  if (F) { const ins = bs.filter(b => inter(b, F)); if (ins.length) bs = ins; }
+  const x = [Infinity, Infinity, -Infinity, -Infinity]; for (const b of bs) { x[0] = Math.min(x[0], b[0]); x[1] = Math.min(x[1], b[1]); x[2] = Math.max(x[2], b[2]); x[3] = Math.max(x[3], b[3]); }
+  return x;
+}
+function layerMarks(i) {
+  const bs = layerBoxes(i); if (!bs.length) return null;
+  return bs.length <= 40 ? { s: si, b: bs } : { s: si, b: [layerExtent(i)], dash: true };
+}
+function zoomToLayer(i) {
+  const x = layerExtent(i);
+  layerOn[i] = true; afterLayers();
+  if (!x) { toast('Nothing on this layer in this view.'); return; }
+  const p = Math.max(x[2] - x[0], x[3] - x[1]) * 0.08 + 1; zoomTo(padBox(x, p), 0);
+}
+// Show a layer's row in the Layers tab (opening its group and clearing a filter that hides it).
+function revealLayer(i, switchTab) {
+  if (switchTab) document.querySelector('.tabs button[data-tab="layers"]').click();
+  const L = model.layers[i]; const q = $('#layerFilter').value.trim().toLowerCase();
+  if (q && !L.name.toLowerCase().includes(q)) $('#layerFilter').value = '';
+  const g = layerGroupName(L.name); if (g) layerGroupsOpen[g] = true;
+  if (usedOnly && !L.count) { usedOnly = false; $('#layUsed').classList.remove('on'); }
+  selLayer = i; renderLayers();
+  document.querySelector(`#layerList .layer[data-l="${i}"]`)?.scrollIntoView({ block: switchTab ? 'center' : 'nearest' });
+}
+$('#layerList').addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const r = e.target.closest('.layer'); setHiLayer(r ? +r.dataset.l : -1); });
+$('#layerList').addEventListener('pointerleave', () => setHiLayer(-1));
+$('#layerList').addEventListener('focusin', (e) => { const r = e.target.closest('.layer'); setHiLayer(r ? +r.dataset.l : -1); });
+$('#layerList').addEventListener('focusout', (e) => { if (!$('#layerList').contains(e.relatedTarget)) setHiLayer(-1); });
+function afterLayers() { renderLayers(); saveLayers(); miniDirty = true; invalidate(); if (sel >= 0) showInspector(sel); }
 $('#layerFilter').addEventListener('input', renderLayers);
 $('#layAll').onclick = () => { layerOn = layerOn.map(() => true); afterLayers(); };
 $('#layNone').onclick = () => { layerOn = layerOn.map(() => false); afterLayers(); };
@@ -777,6 +960,16 @@ $('#roomList').addEventListener('click', (e) => {
   const t = model.spaces[0].texts[r.ti]; setSpace(0); zoomTo(padBox(t.bb, Math.max(t.bb[2] - t.bb[0], t.bb[3] - t.bb[1]) * 1.2 + t.h * 25), 0); flash = { box: t.bb, until: performance.now() + 1600 }; renderRooms(); closeSheetOnMobile(); invalidate();
 });
 $('#roomView').addEventListener('change', renderRooms);
+// hover a room or block row to mark where it is on the drawing
+function hoverList(el, sel, boxes) {
+  const set = (r) => { let m = r ? boxes(r) : null; if (Array.isArray(m)) m = m.length ? { s: 0, b: m } : null; if (!m && !hiMarks) return; hiMarks = m; invalidate(); };
+  let last = null;
+  el.addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const r = e.target.closest(sel); if (r === last) return; last = r; set(r); });
+  el.addEventListener('pointerleave', () => { last = null; set(null); });
+  el.addEventListener('focusin', (e) => { last = e.target.closest(sel); set(last); });
+  el.addEventListener('focusout', (e) => { if (!el.contains(e.relatedTarget)) { last = null; set(null); } });
+}
+hoverList($('#roomList'), 'tr[data-r]', (r) => { const t = model.spaces[0].texts[analysis.rooms[+r.dataset.r].ti]; return t ? [t.bb] : null; });
 $('#copyCsv').addEventListener('click', () => {
   const rs = roomRows();
   const q = (s) => /[",\n]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : s;
@@ -804,6 +997,7 @@ $('#blockList').addEventListener('click', (e) => {
   setSpace(0); zoomTo(padBox(it.bb, Math.max(it.bb[2] - it.bb[0], it.bb[3] - it.bb[1]) * 2.5 + 1), 0); renderBlocks(); invalidate();
 });
 $('#blockFilter').addEventListener('input', renderBlocks);
+hoverList($('#blockList'), 'button[data-b]', (r) => model.blocks[+r.dataset.b].list.map(it => it.bb));
 
 // tabs
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
@@ -817,27 +1011,52 @@ function closeSheetOnMobile() { if (matchMedia('(max-width: 860px)').matches) $(
 // ---------------- onModel ----------------
 async function onModel(m) {
   try {
-    model = m; exportBox = null; prepared.length = 0; views = []; sel = -1; hover = -1; searchHits = []; blockHi = null; curView = -1; curRoom = -1; measures.length = 0; mcur = null;
+    model = m; exportBox = null; prepared.length = 0; views = []; sel = -1; hover = -1; searchHits = []; blockHi = null; hiLayer = -1; hiMarks = null; simMarks = null; $('#simChip').hidden = true; selLayer = -1; miniDirty = true; miniImg = null; viewReady = false; curView = -1; curRoom = -1; measures.length = 0; mcur = null;
     try { await Promise.race([document.fonts.load(TEXT_FONT), new Promise(r => setTimeout(r, 2500))]); } catch { }
     mctx.font = TEXT_FONT;
     layerOn = model.layers.map(L => L.on && !L.frozen);
     try { const s = JSON.parse(localStorage.getItem(layerKey()) || 'null'); if (Array.isArray(s) && s.length === layerOn.length) layerOn = s.map(Boolean); } catch { }
     si = 0; prepareSpace(0);
     analysis = analyze(model, (s, h) => measureText(s) * (h / 0.7) / 100);
+    sheets = detectSheets(model); exSheetSel = new Set(sheets.map((_, i) => i));
     viewGroups = buildViewGroups();
     $('#fileName').textContent = model.meta.fileName; $('#fileName').title = model.meta.fileName;
     const fv = $('#fileVer'); fv.hidden = false; fv.textContent = VERSIONS[model.meta.head] || model.meta.head;
     $('#nViews').textContent = analysis.views.length; $('#nRooms').textContent = analysis.rooms.length; $('#nBlocks').textContent = model.blocks.length;
-    $('#units').textContent = 'Units: ' + (UNIT[model.meta.units]?.n || 'unitless');
-    renderViews(); renderLayers(); renderRooms(); renderBlocks(); renderLayouts();
+    unitOverride = null; let stored = null; try { stored = localStorage.getItem(unitKey()); } catch { }
+    if (stored !== null) setUnits(+stored, false);
+    else { const g = guessUnits(); setUnits(g, false); if (g !== null) setTimeout(() => toast(`This file is set to ${({ in: 'inches', ft: 'feet' })[UNIT[model.meta.units]?.n] || 'no units'}, but its sheet frames are metric (ISO) paper sizes, so units are set to mm. Change this at the bottom right.`), 2600); }
+    renderViews(); renderLayers(); renderRooms(); renderBlocks(); renderLayouts(); renderSkipped();
     $('#insp').hidden = true;
-    resize(); fit(); updateHint(); updateMeasureCard();
+    resize(); fit(); const back = restoreView(); updateHint(); updateMeasureCard();
     $('#loading').hidden = true; $('#exportBtn').disabled = false;
     const ms = performance.now() - loadT0;
-    toast(`Opened in ${fmtN(ms / 1000, 1)} s · ${fmtN(model.spaces[0].ents.length)} objects · ${model.layers.length} layers`);
+    toast(`Opened in ${fmtN(ms / 1000, 1)} s · ${fmtN(model.spaces[0].ents.length)} objects · ${model.layers.length} layers` + (back ? ' · Back where you left off, press F to see it all' : ''));
     if (model.meta.warningCount) console.warn('Skipped objects:', model.meta.warnings);
   } catch (e) { console.error(e); showError('The drawing was read but could not be displayed: ' + e.message); }
 }
+
+// ---- objects the viewer can't draw ----
+let skipCur = {};
+function renderSkipped() {
+  const list = model.skipped || [], total = list.reduce((a, r) => a + r.n, 0);
+  $('#skipBtn').hidden = !total; $('#skipPop').hidden = true; skipCur = {};
+  $('#skipBtn').textContent = `${fmtN(total)} object${total === 1 ? '' : 's'} not drawn`;
+  $('#skipPop').innerHTML = `<p>These objects are in the drawing but the viewer can't draw them, so they are missing on screen and in exports. AutoCAD shows them.</p>` +
+    list.map((r, i) => `<div class="sr" data-sr="${i}"><span class="k">${esc(r.kind)}</span><span class="n">× ${fmtN(r.n)}</span>${r.at.length ? `<button class="sbtn" data-skip="${i}">Show</button>` : ''}</div>`).join('');
+}
+$('#skipBtn').onclick = (e) => { e.stopPropagation(); const p = $('#skipPop'); p.hidden = !p.hidden; $('#skipBtn').setAttribute('aria-expanded', !p.hidden); };
+$('#skipPop').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('[data-skip]'); if (!b) return;
+  const r = model.skipped[+b.dataset.skip]; const i = skipCur[b.dataset.skip] = ((skipCur[b.dataset.skip] ?? -1) + 1) % r.at.length;
+  const [sIdx, x, y] = r.at[i]; setSpace(sIdx);
+  const sz = Math.max(...(spaceBox().slice(2).map((v, j) => v - spaceBox()[j]))) / 60;
+  zoomTo([x - sz, y - sz, x + sz, y + sz], 0); flash = { box: [x - sz / 4, y - sz / 4, x + sz / 4, y + sz / 4], until: performance.now() + 1600 };
+  b.textContent = `Show ${i + 1}/${r.at.length}`; invalidate();
+});
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.skipwrap')) $('#skipPop').hidden = true; });
+hoverList($('#skipPop'), '.sr', (r) => { const at = model.skipped[+r.dataset.sr].at.filter(a => a[0] === si); return at.length ? { s: si, b: at.map(([, x, y]) => [x, y, x, y]) } : null; });
 
 function renderLayouts() {
   $('#layouts').innerHTML = model.spaces.map((s, i) => `<button role="tab" aria-selected="${i === si}" data-s="${i}">${esc(s.name)}</button>`).join('');
@@ -845,6 +1064,7 @@ function renderLayouts() {
 $('#layouts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSpace(+b.dataset.s); });
 function setSpace(i) {
   if (i === si) return;
+  miniDirty = true; if (hiMarks) hiMarks = null;
   views[si] = { ...view }; si = i; prepareSpace(i);
   sel = -1; hover = -1; $('#insp').hidden = true;
   stage.classList.toggle('paper-space', model.spaces[i].kind === 'paper');
@@ -852,6 +1072,93 @@ function setSpace(i) {
   if (views[i]) view = { ...views[i] }; else fit();
   updateHint(); invalidate();
 }
+
+// ---------------- remember the view per file ----------------
+const viewKey = () => 'ark-view:' + model.meta.fileName + ':' + model.spaces[0].ents.length;
+let viewReady = false;
+function saveView() {
+  if (!model || !viewReady) return; clearTimeout(saveView.t);
+  saveView.t = setTimeout(() => { try { localStorage.setItem(viewKey(), JSON.stringify({ si, cx: view.cx, cy: view.cy, s: view.s, tab: document.querySelector('.tabs button[aria-selected="true"]')?.dataset.tab })); } catch { } }, 500);
+}
+function restoreView() {
+  viewReady = true; let v = null; try { v = JSON.parse(localStorage.getItem(viewKey()) || 'null'); } catch { }
+  if (!v || !(v.s > 0) || !isFinite(v.cx) || !isFinite(v.cy)) return false;
+  if (v.si > 0 && v.si < model.spaces.length) setSpace(v.si);
+  view = { cx: v.cx, cy: v.cy, s: v.s }; updateScale();
+  if (v.tab && v.tab !== 'drawings') document.querySelector(`.tabs button[data-tab="${v.tab}"]`)?.click();
+  invalidate(); return true;
+}
+
+// ---------------- overview map ----------------
+let miniDirty = true, miniImg = null, miniT = null, miniGeo = null;
+const mini = $('#mini'), miniCtx = mini.getContext('2d');
+function drawMini() {
+  if (!model) { mini.hidden = true; return; }
+  const B = spaceBox(), bw = B[2] - B[0], bh = B[3] - B[1];
+  const vr = viewRect(), vw = vr[2] - vr[0], vh = vr[3] - vr[1];
+  // only when zoomed in enough that the overview helps
+  const hov = hiMarks && hiMarks.s === si;
+  // shown when zoomed in, and always while hovering something in a side panel (its marks appear here)
+  const show = hov || vw < bw * 0.7 || vh < bh * 0.7 || vr[0] > B[2] || vr[2] < B[0] || vr[1] > B[3] || vr[3] < B[1];
+  if (!show || W < 500) { mini.hidden = true; return; }
+  const maxW = Math.min(320, W * 0.4), maxH = 150; const k = Math.min(maxW / bw, maxH / bh);
+  const cw = Math.max(40, Math.round(bw * k)), ch = Math.max(30, Math.round(bh * k));
+  if (mini.hidden) mini.hidden = false;
+  const geoKey = si + ':' + cw + 'x' + ch;
+  if (!miniGeo || miniGeo.key !== geoKey) miniDirty = true;
+  miniGeo = { B, k, cw, ch, key: geoKey };
+  if (mini.style.width !== cw + 'px') { mini.style.width = cw + 'px'; mini.style.height = ch + 'px'; }
+  if (miniDirty && !miniT) miniT = setTimeout(buildMini, miniImg ? 250 : 0);
+  const md = Math.min(window.devicePixelRatio || 1, 2);
+  if (mini.width !== Math.round(cw * md) || mini.height !== Math.round(ch * md)) { mini.width = Math.round(cw * md); mini.height = Math.round(ch * md); }
+  const c = miniCtx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, mini.width, mini.height);
+  if (miniImg) c.drawImage(miniImg, 0, 0, mini.width, mini.height);
+  c.setTransform(md, 0, 0, md, 0, 0);
+  const X0 = (vr[0] - B[0]) * k, X1 = (vr[2] - B[0]) * k, Y0 = (B[3] - vr[3]) * k, Y1 = (B[3] - vr[1]) * k;
+  const acc = cssVar('--accent');
+  c.fillStyle = 'rgba(240,165,58,.18)'; c.strokeStyle = acc; c.lineWidth = 1.5;
+  const rx = clamp(X0, -2, cw + 2), ry = clamp(Y0, -2, ch + 2), rw = Math.max(3, clamp(X1, -2, cw + 2) - rx), rh = Math.max(3, clamp(Y1, -2, ch + 2) - ry);
+  const all = vr[0] <= B[0] && vr[1] <= B[1] && vr[2] >= B[2] && vr[3] >= B[3];
+  if (!all) { c.fillRect(rx, ry, rw, rh); c.strokeRect(rx, ry, rw, rh); } // the current view (skipped when it holds everything)
+  const objB = hover >= 0 && hover !== sel && tool === 'select' ? model.spaces[si].ents[hover]?.b : null;
+  const marks = hov ? hiMarks : objB ? { b: [objB] } : null;
+  if (marks) { // tinted boxes, or rings for things too small to see at this size
+    const hiMarks = marks;
+    for (const bb of hiMarks.b) {
+      const x0 = (bb[0] - B[0]) * k, x1 = (bb[2] - B[0]) * k, y0 = (B[3] - bb[3]) * k, y1 = (B[3] - bb[1]) * k;
+      if (x1 < -6 || x0 > cw + 6 || y1 < -6 || y0 > ch + 6) continue;
+      if (hiMarks.dash) { c.setLineDash([4, 3]); c.strokeStyle = acc; c.lineWidth = 1.5; c.strokeRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4); c.setLineDash([]); continue; }
+      if (x1 - x0 < 6 && y1 - y0 < 6) {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        c.beginPath(); c.arc(cx, cy, 5, 0, Math.PI * 2); c.fillStyle = 'rgba(240,165,58,.35)'; c.fill(); c.strokeStyle = acc; c.lineWidth = 1.5; c.stroke();
+      } else {
+        c.fillStyle = 'rgba(240,165,58,.3)'; c.fillRect(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2);
+        c.strokeStyle = acc; c.lineWidth = 1.5; c.strokeRect(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2);
+      }
+    }
+  }
+}
+function buildMini() {
+  miniT = null; if (!model || !miniGeo) return;
+  const { B, k, cw, ch } = miniGeo; const md = Math.min(window.devicePixelRatio || 1, 2);
+  const off = document.createElement('canvas'); off.width = Math.round(cw * md); off.height = Math.round(ch * md);
+  const save = ctx, saveDpr = dpr, saveHi = hiLayer; ctx = off.getContext('2d'); dpr = md * 0.6; hiLayer = -1;
+  try {
+    const s = k * md; const M = [s, 0, 0, -s, -B[0] * s, B[3] * s];
+    ctx.fillStyle = bg === 'dark' ? cssVar('--sheet-dark') : cssVar('--sheet-paper'); ctx.fillRect(0, 0, off.width, off.height);
+    if (model.spaces[si].kind === 'paper') drawPaper(si, M, s, B, false, true); else drawSpace(si, M, s, B, false, true);
+  } catch (e) { console.warn('overview', e); }
+  ctx = save; dpr = saveDpr; hiLayer = saveHi; miniImg = off; miniDirty = false; invalidate();
+}
+function miniGo(e) {
+  if (!miniGeo) return; const r = mini.getBoundingClientRect(); const { B, k } = miniGeo;
+  view.cx = B[0] + (e.clientX - r.left) / k; view.cy = B[3] - (e.clientY - r.top) / k; bump(); updateScale();
+}
+let miniDrag = false;
+mini.addEventListener('pointerdown', (e) => { miniDrag = true; mini.setPointerCapture(e.pointerId); miniGo(e); });
+mini.addEventListener('pointermove', (e) => { if (miniDrag) miniGo(e); });
+mini.addEventListener('pointerup', () => { miniDrag = false; });
+mini.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(W / 2, H / 2, Math.exp(-e.deltaY * 0.0018)); }, { passive: false });
 
 // ---------------- view control ----------------
 function spaceBox() {
@@ -915,6 +1222,7 @@ function render() {
   }
   drawOverlays();
   lastFrame = performance.now() - t0;
+  drawMini(); saveView();
   if (quick) { clearTimeout(render.t); render.t = setTimeout(invalidate, 200); }
 }
 const ap = (M, x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]];
@@ -961,17 +1269,20 @@ function fillPath(sp, f) {
   }
   return p;
 }
+// Layer hover highlight: the hovered layer is shown (even if hidden) at full strength, everything else is faded.
+const layVis = (l) => layerOn[l] || (l === hiLayer && !RO);
+const layA = (l) => (hiLayer < 0 || RO || l === hiLayer) ? 1 : 0.12;
 function drawSpace(i, M, sDev, vr, quick, isModel) {
   const P = prepareSpace(i), sp = P.sp, styles = model.styles;
   const minPx = quick ? 2.5 : 0.55;
   ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
   // fills first (draw order approximation: fills under linework)
   for (const f of P.fills) {
-    const st = styles[f.style]; if (!layerOn[st.layer]) continue;
+    const st = styles[f.style]; if (!layVis(st.layer)) continue;
     if (!inter(f.bb, vr)) continue;
     if (Math.max(f.bb[2] - f.bb[0], f.bb[3] - f.bb[1]) * sDev < minPx) continue;
     f.path ||= fillPath(sp, f.f);
-    ctx.globalAlpha = RO?.mono ? (f.kind === 1 ? 0.12 : 0.3) : (f.kind === 1 ? 0.22 : 0.92);
+    ctx.globalAlpha = (RO?.mono ? (f.kind === 1 ? 0.12 : 0.3) : (f.kind === 1 ? 0.22 : 0.92)) * layA(st.layer);
     ctx.fillStyle = RO?.mono ? '#555' : colorFor(st.color); ctx.fill(f.path, 'evenodd');
   }
   ctx.globalAlpha = 1;
@@ -981,41 +1292,65 @@ function drawSpace(i, M, sDev, vr, quick, isModel) {
   let lastStyle = -1, lastDash = null;
   for (const g of P.groups) {
     if (g.max * sDev < minPx) continue;
-    const st = styles[g.style]; if (!layerOn[st.layer]) continue;
+    const st = styles[g.style]; if (!layVis(st.layer)) continue;
     if (!inter(g.bb, vr)) continue;
     g.path ||= buildPath(sp, g.idx);
+    if (hiLayer >= 0) ctx.globalAlpha = layA(st.layer);
     if (g.style !== lastStyle) {
       ctx.strokeStyle = RO?.mono ? '#000' : colorFor(st.color); lastStyle = g.style;
-      if (st.width) { ctx.lineWidth = Math.max(st.width, baseLW); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; }
-      else if (ctx.lineWidth !== baseLW) { ctx.lineWidth = baseLW; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+      const lwBase = RO?.lw ? Math.max((st.lw || 0) * RO.f, RO.min) / sDev : baseLW; // plotted line weight on exports
+      if (st.width) { ctx.lineWidth = Math.max(st.width, lwBase); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; }
+      else if (ctx.lineWidth !== lwBase || ctx.lineCap !== 'round') { ctx.lineWidth = lwBase; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
       let dash = st.dash;
       if (dash && (quick || dash.reduce((a, b) => a + b, 0) * sDev < 4 || Math.min(...dash) * sDev < 0.8)) dash = null;
       if (dash !== lastDash) { ctx.setLineDash(dash || []); lastDash = dash; }
     }
     ctx.stroke(g.path);
   }
-  ctx.setLineDash([]);
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
   // text
   const minTxt = quick ? 5 : 1.6;
   ctx.font = TEXT_FONT; ctx.textBaseline = 'alphabetic';
   let lastFill = '';
   for (const t of sp.texts) {
     if (t.h * sDev < minTxt) continue;
-    const st = styles[t.s]; if (!layerOn[st.layer]) continue;
+    const st = styles[t.s]; if (!layVis(st.layer)) continue;
+    if (hiLayer >= 0) ctx.globalAlpha = layA(st.layer);
     if (!inter(t.bb, vr)) continue;
     const col = RO?.mono ? '#000' : colorFor(st.color); if (col !== lastFill) { ctx.fillStyle = col; lastFill = col; }
     const c = Math.cos(t.r), s = Math.sin(t.r), wf = t.wf || 1;
     const B = mul(M, [c * wf, s * wf, -s, c, t.x, t.y]);
     for (const l of t.L) {
       if (!l.s) continue;
-      const m2 = mul(B, [l.k, 0, 0, -l.k, l.x, l.y]);
+      const m2 = mul(B, [l.kx ?? l.k, 0, 0, -l.k, l.x, l.y]);
       ctx.setTransform(m2[0], m2[1], m2[2], m2[3], m2[4], m2[5]);
       ctx.fillText(l.s, 0, 0);
     }
   }
+  ctx.globalAlpha = 1;
   ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
 }
 
+// Hover marks for rooms/blocks: a tinted box around each spot, or a fixed-size ring when it is too small to see.
+function drawHiMarks(m, acc) {
+  const vr = viewRect(); ctx.lineWidth = 2; ctx.setLineDash([]);
+  if (m.dash) { // the overall extent of many objects: a dashed outline only
+    for (const bb of m.b) { const [X0, Y0] = w2s(bb[0], bb[3]), [X1, Y1] = w2s(bb[2], bb[1]); ctx.strokeStyle = acc; ctx.setLineDash([7, 5]); ctx.strokeRect(X0 - 4, Y0 - 4, X1 - X0 + 8, Y1 - Y0 + 8); ctx.setLineDash([]); }
+    return;
+  }
+  for (const bb of m.b) {
+    if (!inter(bb, vr)) continue;
+    const [X0, Y0] = w2s(bb[0], bb[3]), [X1, Y1] = w2s(bb[2], bb[1]);
+    const w = X1 - X0, h = Y1 - Y0, cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2;
+    if (w < 14 && h < 14) {
+      ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fillStyle = 'rgba(240,165,58,.25)'; ctx.fill(); ctx.strokeStyle = acc; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fillStyle = acc; ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(240,165,58,.16)'; ctx.fillRect(X0 - 3, Y0 - 3, w + 6, h + 6);
+      ctx.strokeStyle = acc; ctx.strokeRect(X0 - 3, Y0 - 3, w + 6, h + 6);
+    }
+  }
+}
 function strokeEntity(k, color, widthPx, M, sDev, fillA) {
   const P = prepareSpace(si), sp = P.sp, e = sp.ents[k];
   if (!e) return;
@@ -1061,7 +1396,7 @@ function drawOverlays() {
       });
       ctx.setLineDash([]);
     }
-    if (hover >= 0 && hover !== sel && tool === 'select') strokeEntity(hover, 'rgba(240,165,58,.65)', 2, M, sDev, 0);
+    // the object under the mouse is not highlighted on the drawing; it is marked on the overview map instead
     if (sel >= 0) strokeEntity(sel, acc, 2.6, M, sDev, 0.12);
     if (flash && now < flash.until) {
       ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
@@ -1073,6 +1408,8 @@ function drawOverlays() {
   }
   // measurements (screen space)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (simMarks && simMarks.s === si) drawHiMarks(simMarks, acc);
+  if (hiMarks && hiMarks.s === si) drawHiMarks(hiMarks, acc);
   if (exportPick && pickRect) {
     const [X0, Y0, X1, Y1] = pickRect; ctx.fillStyle = 'rgba(240,165,58,.12)'; ctx.fillRect(Math.min(X0, X1), Math.min(Y0, Y1), Math.abs(X1 - X0), Math.abs(Y1 - Y0));
     ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.strokeRect(Math.min(X0, X1), Math.min(Y0, Y1), Math.abs(X1 - X0), Math.abs(Y1 - Y0)); ctx.setLineDash([]);
@@ -1191,22 +1528,34 @@ function showInspector(k) {
   };
   const props = e.info.filter(i => i[3] !== 'attr'), attrs = e.info.filter(i => i[3] === 'attr');
   let html = '';
-  html += `<dl class="kv"><dt>Layer</dt><dd>${esc(e.l)}${L >= 0 && !layerOn[L] ? ' (hidden)' : ''}</dd></dl>`;
+  html += `<dl class="kv"><dt>Layer</dt><dd>${L >= 0 ? `<button class="lnk" id="iLayer" title="Show this layer in the Layers tab">${esc(e.l)}</button>` : esc(e.l)}${L >= 0 && !layerOn[L] ? ' (hidden)' : ''}</dd></dl>`;
   for (const p of props) { const [v, mono] = val(p); html += `<dl class="kv"><dt>${esc(p[0])}</dt><dd class="${mono ? 'mono' : ''}">${esc(v)}</dd></dl>`; }
   if (attrs.length) { html += `<div class="sec">Attributes</div>`; for (const p of attrs) html += `<dl class="kv"><dt>${esc(p[0])}</dt><dd>${esc(p[1] || '—')}</dd></dl>`; }
   if (e.b) { const [a] = fmtLen(e.b[2] - e.b[0]), [b] = fmtLen(e.b[3] - e.b[1]); html += `<dl class="kv"><dt>Extents</dt><dd class="mono">${esc(a)} wide\n${esc(b)} tall</dd></dl>`; }
   html += `<dl class="kv"><dt>Handle</dt><dd class="mono">${esc(e.h)}</dd></dl>`;
-  html += `<div class="acts"><button class="sbtn" id="iZoom">Zoom to object</button>${L >= 0 ? `<button class="sbtn" id="iHide">Hide layer</button><button class="sbtn" id="iSolo">Show only this layer</button>` : ''}</div>`;
+  const shIdx = si === 0 ? sheets.findIndex(sh => sh.k === k) : -1;
+  const blk = si === 0 && e.t === 'INSERT' ? model.blocks.find(b => b.list.some(it => it.ent === k && !it.nested)) : null;
+  html += `<div class="acts">${shIdx >= 0 ? `<button class="sbtn" id="iSheet">Export this sheet</button>` : ''}<button class="sbtn" id="iZoom">Zoom to object</button>${L >= 0 ? `<button class="sbtn" id="iHide">Hide layer</button><button class="sbtn" id="iSolo">Show only this layer</button><button class="sbtn" id="iSimL">Mark all on this layer · ${fmtN(layerBoxes(L).length)}</button>` : ''}${blk ? `<button class="sbtn" id="iSimB">Mark all copies of this block · ${fmtN(blk.list.length)}</button>` : ''}</div>`;
   $('#iBody').innerHTML = html;
   $('#insp').hidden = false;
+  if (shIdx >= 0) $('#iSheet').onclick = () => openExport(null, shIdx);
   $('#iZoom').onclick = () => { const b = e.b; const p = Math.max(b[2] - b[0], b[3] - b[1]) * 0.6 + 10; zoomTo(padBox(b, p), 0); };
   if (L >= 0) {
     $('#iHide').onclick = () => { layerOn[L] = false; sel = -1; $('#insp').hidden = true; afterLayers(); };
     $('#iSolo').onclick = () => { layerOn = layerOn.map((_, i) => i === L); afterLayers(); };
+    $('#iLayer').onclick = () => revealLayer(L, true);
+    $('#iSimL').onclick = () => setSimMarks({ s: si, b: layerBoxes(L) }, `${fmtN(layerBoxes(L).length)} on layer <b>${esc(e.l)}</b>`);
   }
+  if (blk) $('#iSimB').onclick = () => setSimMarks({ s: 0, b: blk.list.map(it => it.bb) }, `${fmtN(blk.list.length)} copies of <b>${esc(blk.name)}</b>`);
+  // keep the Layers tab pointing at this object's layer
+  if (L >= 0 && selLayer !== L) { if (!$('#pane-layers').hidden) revealLayer(L, false); else { selLayer = L; renderLayers(); } }
   resize();
 }
-$('#iClose').onclick = () => { sel = -1; $('#insp').hidden = true; resize(); invalidate(); };
+$('#iClose').onclick = () => { sel = -1; selLayer = -1; renderLayers(); $('#insp').hidden = true; resize(); invalidate(); };
+function setSimMarks(m, html) {
+  simMarks = m; $('#simChip').hidden = !m; if (m) $('#simTxt').innerHTML = 'Marked ' + html; invalidate();
+}
+$('#simClear').onclick = () => setSimMarks(null);
 
 // ---------------- search ----------------
 let searchIndex = null;
@@ -1257,7 +1606,8 @@ $('#results').addEventListener('click', (e) => {
   if (b.dataset.hit) gotoHit(+b.dataset.hit);
   if (b.dataset.blk) { document.querySelector('.tabs button[data-tab="blocks"]').click(); const i = +b.dataset.blk; blockHi = null; const btn = document.querySelector(`#blockList button[data-b="${i}"]`); $('#blockFilter').value = ''; renderBlocks(); document.querySelector(`#blockList button[data-b="${i}"]`)?.click(); $('#results').hidden = true; }
 });
-document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.search')) $('#results').hidden = true; });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.search')) { $('#results').hidden = true; if (hiMarks && hiLayer < 0) { hiMarks = null; invalidate(); } } });
+hoverList($('#results'), 'button[data-hit], button[data-blk]', (r) => r.dataset.hit ? [model.spaces[0].texts[searchHits[+r.dataset.hit].ti].bb] : model.blocks[+r.dataset.blk].list.map(it => it.bb));
 
 // ---------------- tools ----------------
 const toolNames = { dist: 'Distance', area: 'Area', angle: 'Angle' };
@@ -1276,7 +1626,7 @@ function updateHint() {
   const h = $('#hint');
   if (!model) { h.textContent = 'Open a DWG or DXF file to start'; return; }
   if (model.spaces[si].kind === 'paper') h.textContent = 'Paper layout · Double-click inside a viewport to open that area in Model';
-  else if (tool === 'select') h.textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to pan · Pinch to zoom · Tap a line to inspect it' : 'Drag to pan · Scroll to zoom · Click a line to inspect it';
+  else if (tool === 'select') h.textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to pan · Pinch to zoom · Tap a line to inspect it' : 'Drag to pan · Scroll to zoom · Click a line to inspect it · ? for shortcuts';
   else h.textContent = 'Hold Shift to place a point without snapping · Esc to cancel';
 }
 function updateMeasureCard() {
@@ -1290,9 +1640,31 @@ function updateMeasureCard() {
   $('#mVal').textContent = show ? show.main : '—';
   $('#mSub').textContent = show ? show.sub : '';
   $('#mHow').textContent = tool === 'select' ? 'Pick a measuring tool to add more.' : toolHow[tool];
-  $('#mList').innerHTML = mine.slice().reverse().map((m) => { const v = measureValue(m); const i = measures.indexOf(m); return `<li><span class="ty">${toolNames[m.type]}</span><b>${esc(v ? v.main : '')}</b><button class="ibtn" data-del="${i}" aria-label="Delete measurement"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`; }).join('');
+  const tot = measureTotals(mine);
+  $('#mTot').hidden = !tot; $('#mTot').innerHTML = tot || ''; $('#mCopy').hidden = !mine.length;
+  $('#mList').innerHTML = mine.slice().reverse().map((m) => { const v = measureValue(m); const i = measures.indexOf(m); return `<li data-m="${i}" title="Click to zoom to this measurement"><span class="ty">${toolNames[m.type]}</span><b>${esc(v ? v.main : '')}</b><button class="ibtn" data-del="${i}" aria-label="Delete measurement"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`; }).join('');
 }
-$('#mList').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { measures.splice(+b.dataset.del, 1); updateMeasureCard(); invalidate(); } });
+$('#mList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-del]'); if (b) { measures.splice(+b.dataset.del, 1); updateMeasureCard(); invalidate(); return; }
+  const li = e.target.closest('li[data-m]'); if (!li) return;
+  const m = measures[+li.dataset.m]; const xs = m.pts.map(p => p[0]), ys = m.pts.map(p => p[1]);
+  const bx = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; const p = Math.max(bx[2] - bx[0], bx[3] - bx[1]) * 0.5 + 1;
+  zoomTo(padBox(bx, p), 0); flash = { box: bx, until: performance.now() + 1600 }; invalidate();
+});
+function lenOf(m) { let L = 0; for (let i = 1; i < m.pts.length; i++) L += Math.hypot(m.pts[i][0] - m.pts[i - 1][0], m.pts[i][1] - m.pts[i - 1][1]); return L; }
+function areaOf(m) { let A = 0; const p = m.pts; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; A += a[0] * b[1] - b[0] * a[1]; } return Math.abs(A) / 2; }
+function measureTotals(mine) {
+  const d = mine.filter(m => m.type === 'dist'), a = mine.filter(m => m.type === 'area'); let out = '';
+  if (d.length > 1) out += `<span>Total of ${d.length} distances <b>${esc(fmtLen(d.reduce((s, m) => s + lenOf(m), 0))[0])}</b></span>`;
+  if (a.length > 1) out += `<span>Total of ${a.length} areas <b>${esc(fmtArea(a.reduce((s, m) => s + areaOf(m), 0))[0])}</b></span>`;
+  return out;
+}
+$('#mCopy').onclick = () => {
+  const mine = measures.filter(m => m.si === si); if (!mine.length) return;
+  let txt = mine.map((m, i) => { const v = measureValue(m); return `${i + 1}\t${toolNames[m.type]}\t${v ? v.main : ''}\t${v ? v.sub : ''}`; }).join('\n');
+  const tot = measureTotals(mine).replace(/<\/span>/g, '\n').replace(/<[^>]+>/g, '').trim(); if (tot) txt += '\n\n' + tot;
+  try { navigator.clipboard.writeText(txt).then(() => toast('Copied ' + mine.length + ' measurement' + (mine.length === 1 ? '' : 's') + '. Paste them into Excel or a message.'), () => toast('Copy was blocked by the browser.')); } catch { toast('Copy was blocked by the browser.'); }
+};
 $('#mClear').onclick = () => { measures.splice(0, measures.length, ...measures.filter(m => m.si !== si)); if (mcur) mcur.pts = []; updateMeasureCard(); invalidate(); };
 $('#mClose').onclick = () => { if (tool !== 'select') setTool('select'); else { measures.splice(0, measures.length, ...measures.filter(m => m.si !== si)); updateMeasureCard(); invalidate(); } };
 function finishMeasure() {
@@ -1364,7 +1736,7 @@ cv.addEventListener('pointerup', (e) => {
   if (drag && !drag.moved && drag.button === 0 && model) {
     if (tool === 'select') {
       const k = pick(e.offsetX, e.offsetY); sel = k; hover = -1;
-      if (k >= 0) showInspector(k); else { $('#insp').hidden = true; resize(); }
+      if (k >= 0) showInspector(k); else { $('#insp').hidden = true; if (selLayer >= 0) { selLayer = -1; renderLayers(); } resize(); }
       invalidate();
     } else addMeasurePoint(e.offsetX, e.offsetY, e.shiftKey);
   }
@@ -1400,7 +1772,8 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === '/') { e.preventDefault(); $('#search').focus(); return; }
   if (k === 'escape' && exportPick) { exportPick = false; pickRect = null; stage.classList.toggle('tool-measure', tool !== 'select'); updateHint(); openExport(); invalidate(); return; }
-  if (k === 'escape') { if (mcur && mcur.pts.length) { mcur.pts = []; updateMeasureCard(); invalidate(); } else if (tool !== 'select') setTool('select'); else { sel = -1; $('#insp').hidden = true; searchHits = []; blockHi = null; renderBlocks(); resize(); } return; }
+  if (k === 'escape') { if (mcur && mcur.pts.length) { mcur.pts = []; updateMeasureCard(); invalidate(); } else if (tool !== 'select') setTool('select'); else { sel = -1; selLayer = -1; renderLayers(); $('#insp').hidden = true; searchHits = []; blockHi = null; setSimMarks(null); renderBlocks(); resize(); } return; }
+  if (e.key === '?') { e.preventDefault(); openKeys(); return; }
   if (k === 'enter' && mcur) { finishMeasure(); return; }
   if (k === 'v') setTool('select'); if (k === 'd') setTool('dist'); if (k === 'a') setTool('area'); if (k === 'g') setTool('angle');
   if (k === 'f') fit();
@@ -1408,18 +1781,37 @@ window.addEventListener('keydown', (e) => {
   if (k === 'backspace' && mcur && mcur.pts.length) { mcur.pts.pop(); updateMeasureCard(); invalidate(); }
 });
 $('#fitBtn').onclick = () => fit();
-$('#bgBtn').onclick = () => { bg = bg === 'dark' ? 'paper' : 'dark'; try { localStorage.setItem('ark-bg', bg); } catch { } if (model) renderLayers(); invalidate(); };
+function openKeys() { $('#keysDlg').hidden = false; $('#keysClose').focus(); }
+function closeKeys() { $('#keysDlg').hidden = true; }
+$('#keysClose').onclick = closeKeys;
+$('#keysDlg').addEventListener('click', (e) => { if (e.target.id === 'keysDlg') closeKeys(); });
+$('#keysDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === '?') { e.stopPropagation(); e.preventDefault(); closeKeys(); } });
+$('#bgBtn').onclick = () => { bg = bg === 'dark' ? 'paper' : 'dark'; try { localStorage.setItem('ark-bg', bg); } catch { } miniDirty = true; if (model) renderLayers(); invalidate(); };
 
 // ---------------- export (PDF / PNG) ----------------
 const PAPER = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
 const MARGIN = 10, STRIP = 16;
+let sheets = [], exSheetSel = new Set();
+const NICE = [1, 2, 2.5, 5, 10, 20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1250, 1500, 2000, 2500, 5000, 10000];
+// The ISO paper size at which a sheet frame comes out at a standard scale (e.g. a 42 m wide frame → A3 at 1:100).
+function autoPaper(bw, bh, unitMm) {
+  const long = Math.max(bw, bh) * unitMm; let best = null;
+  for (const name of ['A3', 'A1', 'A2', 'A4', 'A0']) {
+    const N = long / PAPER[name][0];
+    const nice = NICE.reduce((a, b) => Math.abs(b / N - 1) < Math.abs(a / N - 1) ? b : a);
+    const err = Math.abs(nice / N - 1);
+    if (!best || err < best.err - 1e-9) best = { name, err };
+  }
+  return best.err < 0.03 ? best.name : 'A3';
+}
 let exFmt = 'pdf', exportBox = null, exportPick = false, pickRect = null;
 try { $('#exBy').value = localStorage.getItem('ark-by') || ''; } catch { }
 
 function exAreaOptions() {
   const sel = $('#exArea'); const cur = sel.value;
   const sp = model.spaces[si];
-  let html = `<option value="view">Current view</option>`;
+  let html = sheets.length && sp.kind === 'model' ? `<option value="sheets">Sheets (${sheets.length} found)</option>` : '';
+  html += `<option value="view">Current view</option>`;
   html += sp.kind === 'paper' ? `<option value="whole">Whole layout sheet (${esc(sp.name)})</option>` : `<option value="whole">Whole drawing</option>`;
   if (exportBox) html += `<option value="box">Area you dragged</option>`;
   if (analysis && analysis.views.length) {
@@ -1430,24 +1822,29 @@ function exAreaOptions() {
   sel.innerHTML = html;
   if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
 }
-function exArea() {
+function exArea(sheetIdx) {
+  if (sheetIdx !== undefined) { const sh = sheets[sheetIdx]; return { si: 0, box: sh.box, title: sh.name, sheet: true }; }
   const v = $('#exArea').value;
+  if (v === 'sheets') { const i = [...exSheetSel].sort((a, b) => a - b)[0]; if (i !== undefined) return exArea(i); return { si: 0, box: sheets[0].box, title: sheets[0].name, sheet: true }; }
   if (v === 'box' && exportBox) return { si: exportBox.si, box: exportBox.box, title: '' };
   if (v.startsWith('v:')) { const w = analysis.views[+v.slice(2)]; return { si: 0, box: w.box, title: (w.group && !/^(Other|Construction)/.test(w.group) && !w.name.toUpperCase().includes(w.group.split(/\s+/)[0].toUpperCase()) ? w.group + ' – ' : '') + w.name }; }
   if (v === 'whole') return { si, box: spaceBox(), title: model.spaces[si].kind === 'paper' ? model.spaces[si].name : '' };
   return { si, box: viewRect(), title: '' };
 }
-function exOptions() {
-  const area = exArea();
+function exOptions(sheetIdx) {
+  const area = exArea(sheetIdx);
   const bw = Math.max(area.box[2] - area.box[0], 1e-6), bh = Math.max(area.box[3] - area.box[1], 1e-6);
-  let [pw, ph] = PAPER[$('#exPaper').value];
+  const paperSpace = model.spaces[area.si].kind === 'paper';
+  const unitMm = paperSpace ? 1 : ((unit().m ?? 0.001) * 1000);
+  let paperName = $('#exPaper').value;
+  if (paperName === 'auto') paperName = area.sheet ? autoPaper(bw, bh, unitMm) : 'A3';
+  let [pw, ph] = PAPER[paperName];
   const o = $('#exOrient').value;
   if (o === 'p' || (o === 'auto' && bh > bw)) [pw, ph] = [ph, pw];
   const strip = $('#exStrip').checked;
-  const da = [MARGIN, MARGIN, pw - MARGIN, ph - MARGIN - (strip ? STRIP : 0)];
+  const mg = area.sheet ? 0 : MARGIN; // a sheet frame already is the page border
+  const da = [mg, mg, pw - mg, ph - mg - (strip ? STRIP : 0)];
   const daW = da[2] - da[0], daH = da[3] - da[1];
-  const paperSpace = model.spaces[area.si].kind === 'paper';
-  const unitMm = paperSpace ? 1 : ((unit().m ?? 0.001) * 1000);
   const sv = $('#exScale').value;
   let k, N, fit = sv === 'fit';
   if (fit) { k = Math.min(daW / bw, daH / bh); N = unitMm / k; }
@@ -1460,10 +1857,11 @@ function exOptions() {
   const title = ($('#exTitleIn').value || '').trim() || area.title || model.meta.fileName.replace(/\.(dwg|dxf)$/i, '');
   const niceN = N >= 10 ? Math.round(N) : +N.toFixed(2);
   return {
-    fmt: exFmt, area, pw, ph, da, k, N, niceN, fit, M, vr, overflow, strip, paperSpace, unitMm, bw, bh,
+    fmt: exFmt, area, pw, ph, da, k, N, niceN, fit, M, vr, overflow, strip, paperSpace, unitMm, bw, bh, mg, sheet: !!area.sheet,
+    lw: $('#exLwMode').value === 'drawing',
     mono: $('#exColor').value === 'mono', line: +$('#exLine').value, dpi: +$('#exDpi').value, dark: exFmt === 'png' && $('#exBg').value === 'dark',
-    title, by: $('#exBy').value.trim(), paperName: $('#exPaper').value,
-    scaleText: paperSpace && fit ? 'Fit to page' : (fit ? `≈ 1:${fmtN(niceN, 0)} (fit)` : `1:${fmtN(N, 0)}`),
+    title: area.sheet && sheetIdx !== undefined ? area.title : title, by: $('#exBy').value.trim(), paperName,
+    scaleText: paperSpace && fit ? 'Fit to page' : (fit ? (area.sheet && NICE.some(v => Math.abs(v / N - 1) < 0.005) ? `1:${fmtN(NICE.find(v => Math.abs(v / N - 1) < 0.005), 0)}` : `≈ 1:${fmtN(niceN, 0)} (fit)`) : `1:${fmtN(N, 0)}`),
   };
 }
 function stripCells(o) {
@@ -1482,7 +1880,7 @@ function renderPage(c, o, f, preview) {
   c.width = W2; c.height = H2;
   const save = { ctx, bg, RO };
   ctx = c.getContext('2d');
-  bg = o.dark ? 'dark' : 'paper'; RO = { line: Math.max(o.line * f, preview ? 0.6 : 0.5), mono: o.mono };
+  bg = o.dark ? 'dark' : 'paper'; RO = { line: Math.max(o.line * f, preview ? 0.6 : 0.5), mono: o.mono, lw: o.lw, f, min: preview ? 0.6 : 0.5 };
   try {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = o.dark ? cssVar('--sheet-dark') : '#ffffff'; ctx.fillRect(0, 0, W2, H2);
@@ -1495,9 +1893,10 @@ function renderPage(c, o, f, preview) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.setLineDash([]); ctx.globalAlpha = 1;
     const ink = o.dark ? '#d9dfe3' : '#1c1f22', soft = o.dark ? '#8d9ba5' : '#6b7277';
     ctx.strokeStyle = ink; ctx.lineWidth = Math.max(0.35 * f, 0.6);
-    ctx.strokeRect(MARGIN * f, MARGIN * f, (o.pw - 2 * MARGIN) * f, (o.ph - 2 * MARGIN) * f);
+    if (!o.sheet) ctx.strokeRect(MARGIN * f, MARGIN * f, (o.pw - 2 * MARGIN) * f, (o.ph - 2 * MARGIN) * f);
     if (o.strip) {
-      const y0 = (o.ph - MARGIN - STRIP) * f, x0 = MARGIN * f, w = (o.pw - 2 * MARGIN) * f;
+      const y0 = (o.ph - o.mg - STRIP) * f, x0 = o.mg * f, w = (o.pw - 2 * o.mg) * f;
+      if (o.sheet) { ctx.beginPath(); ctx.moveTo(x0, y0 + STRIP * f - 0.5); ctx.lineTo(x0 + w, y0 + STRIP * f - 0.5); ctx.stroke(); }
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + w, y0); ctx.stroke();
       let x = x0; ctx.lineWidth = Math.max(0.18 * f, 0.5);
       for (const [i, cell] of stripCells(o).entries()) {
@@ -1520,6 +1919,18 @@ function loadJsPDF() {
   return jspdfP ||= new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = './lib/jspdf.umd.min.js'; sc.onload = () => res(window.jspdf); sc.onerror = () => { jspdfP = null; rej(new Error('The PDF library could not be loaded.')); }; document.head.appendChild(sc); });
 }
 const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+// Chinese text in PDFs: an embedded Noto Sans SC subset (GB2312), loaded only when an export contains Chinese.
+let cjkB64P = null;
+function loadCjkFont() {
+  return cjkB64P ||= fetch('./lib/NotoSansSC-GB2312.ttf').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(buf => {
+    const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s);
+  }).catch(e => { cjkB64P = null; throw new Error('The Chinese font for PDF export could not be loaded (' + e.message + ').'); });
+}
+let pdfCjk = false; // set per export
+function pdfFontFor(doc, str, bold) { // returns cleaned text; sets the font
+  if (pdfCjk && CJK.test(str)) { doc.setFont('NotoSC', 'normal'); return String(str).replace(/⌀/g, 'Ø').trim(); }
+  doc.setFont('helvetica', bold ? 'bold' : 'normal'); return pdfSafe(str);
+}
 function pdfSafe(t) { return String(t).replace(/⌀/g, 'Ø').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7E\xA0-\xFF]/g, '').trim(); }
 
 function pdfSpace(doc, i, M, k, vr, o, gs) {
@@ -1551,7 +1962,8 @@ function pdfSpace(doc, i, M, k, vr, o, gs) {
       if (open) { doc.stroke(); open = false; }
       cur = g.style;
       const [r, gg, b] = o.mono ? [0, 0, 0] : hexRgb(colorFor(st.color)); doc.setDrawColor(r, gg, b);
-      if (st.width) { doc.setLineWidth(Math.max(st.width * k, o.line)); doc.setLineCap('butt'); doc.setLineJoin('miter'); } else { doc.setLineWidth(o.line); doc.setLineCap('round'); doc.setLineJoin('round'); }
+      const lwMm = o.lw ? Math.max(st.lw || 0, 0.05) : o.line;
+      if (st.width) { doc.setLineWidth(Math.max(st.width * k, lwMm)); doc.setLineCap('butt'); doc.setLineJoin('miter'); } else { doc.setLineWidth(lwMm); doc.setLineCap('round'); doc.setLineJoin('round'); }
       const d = st.dash;
       if (d && d.reduce((a2, b2) => a2 + b2, 0) * k >= 1 && Math.min(...d) * k >= 0.12) doc.setLineDashPattern(d.map(v => +(v * k).toFixed(3)), 0); else doc.setLineDashPattern([], 0);
     }
@@ -1567,7 +1979,7 @@ function pdfSpace(doc, i, M, k, vr, o, gs) {
   }
   if (open) doc.stroke();
   doc.setLineDashPattern([], 0);
-  // text (Helvetica; widths re-measured so alignment holds)
+  // text (Helvetica, or the embedded Chinese font; widths re-measured so alignment holds)
   doc.setFont('helvetica', 'normal');
   let lastCol = '';
   for (const t of sp.texts) {
@@ -1576,16 +1988,18 @@ function pdfSpace(doc, i, M, k, vr, o, gs) {
     const col = o.mono ? '#000000' : colorFor(st.color); if (col !== lastCol) { const [r, g, b] = hexRgb(col); doc.setTextColor(r, g, b); lastCol = col; }
     const c = Math.cos(t.r), s2 = Math.sin(t.r), wf = t.wf || 1;
     for (const l of t.L) {
-      const str = pdfSafe(l.s); if (!str) continue;
-      const hMm = t.h * (l.hf || 1) * k; const pt = hMm / 0.718 * 72 / 25.4;
+      const str = pdfFontFor(doc, l.s); if (!str) continue;
+      const hMm = t.h * (l.hf || 1) * k;
+      let pt = hMm / 0.718 * 72 / 25.4;
+      if (pdfCjk && CJK.test(str)) { const n = (str.match(CJK_G) || []).length, share = n / Math.max(1, str.replace(/\s/g, '').length); pt = hMm / 0.72 * (l.fk === 'ttf' ? 1 : 1 - 0.3 * share) * 72 / 25.4; } // same sizing as on screen
       doc.setFontSize(pt);
-      const wWorld = doc.getTextWidth(str) / k;
+      const wWorld = doc.getTextWidth(str) * ((l.kx ?? l.k) / l.k) / k;
       const lx = -t.ax * wWorld;
       const wx = t.x + c * wf * lx - s2 * l.y, wy = t.y + s2 * wf * lx + c * l.y;
       const [px, py] = T(wx, wy);
       const opt = { baseline: 'alphabetic' };
       if (Math.abs(t.r) > 1e-4) opt.angle = t.r * 180 / Math.PI;
-      if (Math.abs(wf - 1) > 0.01) opt.horizontalScale = wf;
+      const hs = wf * ((l.kx ?? l.k) / l.k); if (Math.abs(hs - 1) > 0.01) opt.horizontalScale = hs;
       doc.text(str, px, py, opt);
     }
   }
@@ -1593,11 +2007,25 @@ function pdfSpace(doc, i, M, k, vr, o, gs) {
 }
 function pdfClip(doc, x, y, w, h) { doc.saveGraphicsState(); doc.rect(x, y, w, h, null); doc.clip(); doc.discardPath(); }
 
-async function exportPDF(o) {
+// One PDF; one page per entry of list (each from exOptions).
+async function exportPDF(list, onPage) {
+  if (!Array.isArray(list)) list = [list];
   const { jsPDF } = await loadJsPDF();
-  const doc = new jsPDF({ unit: 'mm', format: [o.pw, o.ph], orientation: o.pw >= o.ph ? 'l' : 'p', compress: true, floatPrecision: 3 });
-  doc.setProperties({ title: o.title, subject: model.meta.fileName, creator: 'My CAD Viewer' });
+  const o0 = list[0];
+  const doc = new jsPDF({ unit: 'mm', format: [o0.pw, o0.ph], orientation: o0.pw >= o0.ph ? 'l' : 'p', compress: true, floatPrecision: 3 });
+  pdfCjk = false;
+  const needCjk = list.some(o => CJK.test(o.title) || model.spaces.some(sp => sp.texts.some(t => t.L && t.L.some(l => CJK.test(l.s)))));
+  if (needCjk) { doc.addFileToVFS('NotoSC.ttf', await loadCjkFont()); doc.addFont('NotoSC.ttf', 'NotoSC', 'normal'); pdfCjk = true; }
+  doc.setProperties({ title: list.length > 1 ? model.meta.fileName.replace(/\.(dwg|dxf)$/i, '') : o0.title, subject: model.meta.fileName, creator: 'My CAD Viewer' });
   const gcache = {}; const gs = (a) => gcache[a] ||= new doc.GState({ opacity: a, 'stroke-opacity': a });
+  for (let i = 0; i < list.length; i++) {
+    if (i) doc.addPage([list[i].pw, list[i].ph], list[i].pw >= list[i].ph ? 'l' : 'p');
+    pdfPage(doc, list[i], gs);
+    if (onPage) await onPage(i + 1, list.length);
+  }
+  return doc.output('blob');
+}
+function pdfPage(doc, o, gs) {
   const prevBg = bg; bg = 'paper';
   try {
     pdfClip(doc, o.da[0], o.da[1], o.da[2] - o.da[0], o.da[3] - o.da[1]);
@@ -1619,22 +2047,21 @@ async function exportPDF(o) {
     doc.restoreGraphicsState();
   } finally { bg = prevBg; }
   // frame and title strip
-  doc.setDrawColor(28, 31, 34); doc.setLineWidth(0.35); doc.setLineDashPattern([], 0);
-  doc.rect(MARGIN, MARGIN, o.pw - 2 * MARGIN, o.ph - 2 * MARGIN, 'S');
+  doc.setDrawColor(28, 31, 34); doc.setLineWidth(0.35); doc.setLineDashPattern([], 0); doc.setGState(gs(1));
+  if (!o.sheet) doc.rect(MARGIN, MARGIN, o.pw - 2 * MARGIN, o.ph - 2 * MARGIN, 'S');
   if (o.strip) {
-    const y0 = o.ph - MARGIN - STRIP, w = o.pw - 2 * MARGIN; let x = MARGIN;
-    doc.line(MARGIN, y0, MARGIN + w, y0); doc.setLineWidth(0.18);
+    const y0 = o.ph - o.mg - STRIP, w = o.pw - 2 * o.mg; let x = o.mg;
+    doc.line(o.mg, y0, o.mg + w, y0); doc.setLineWidth(0.18);
     for (const [i, cell] of stripCells(o).entries()) {
       const cw = cell.w * w;
       if (i) doc.line(x, y0, x, y0 + STRIP);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(6.2); doc.setTextColor(107, 114, 119); doc.text(cell.l.toUpperCase(), x + 2.5, y0 + 4.6);
-      doc.setFont('helvetica', i === 0 ? 'bold' : 'normal'); doc.setFontSize(i === 0 ? 11 : 8.5); doc.setTextColor(28, 31, 34);
-      let v = pdfSafe(cell.v) || '-'; while (v.length > 3 && doc.getTextWidth(v) > cw - 5) v = v.slice(0, -2) + '…';
+      doc.setFontSize(i === 0 ? 11 : 8.5); doc.setTextColor(28, 31, 34);
+      let v = pdfFontFor(doc, cell.v, i === 0) || '-'; while (v.length > 3 && doc.getTextWidth(v) > cw - 5) v = v.slice(0, -2) + '…';
       doc.text(v.replace('…', '...'), x + 2.5, y0 + 11.5);
       x += cw;
     }
   }
-  return doc.output('blob');
 }
 async function exportPNG(o) {
   let f = o.dpi / 25.4;
@@ -1646,8 +2073,8 @@ async function exportPNG(o) {
   return { blob, note };
 }
 function fileNameFor(o, ext) {
-  const base = (o.title || 'drawing').replace(/[^\w\- .&]+/g, ' ').replace(/[&.]/g, ' ').trim().replace(/\s+/g, '-').slice(0, 80) || 'drawing';
-  return `${base}_${o.fit ? 'fit' : '1-' + Math.round(o.N)}_${o.paperName}.${ext}`;
+  const base = (o.title || 'drawing').replace(/[^\p{L}\p{N}\- ]+/gu, ' ').trim().replace(/\s+/g, '-').slice(0, 80) || 'drawing';
+  return o.sheet ? `${base}_${o.paperName}.${ext}` : `${base}_${o.fit ? 'fit' : '1-' + Math.round(o.N)}_${o.paperName}.${ext}`;
 }
 // Inside the Claude artifact viewer, files go through its "downloads" capability; on a normal website, a plain download link.
 let dlCap;
@@ -1664,8 +2091,18 @@ async function saveBlob(blob, name) {
 }
 
 let pvT = 0;
+function renderExSheets() {
+  $('#exSheetsList').innerHTML = sheets.map((sh, i) => `<label><input type="checkbox" data-sh="${i}"${exSheetSel.has(i) ? ' checked' : ''}><span class="sn">${sh.n}</span><span class="st" title="${esc(sh.name)}">${esc(sh.name)}</span></label>`).join('');
+}
+function exSheetList() { return [...exSheetSel].sort((a, b) => a - b); }
 function updateExport() {
   if (!model) return;
+  const sheetMode = $('#exArea').value === 'sheets';
+  $('#exSheetsBox').hidden = !sheetMode;
+  $('#exLineRow').hidden = $('#exLwMode').value !== 'uniform';
+  const nSel = exSheetList().length;
+  $('#exSheetsCount').textContent = `${nSel} of ${sheets.length} selected` + (sheetMode && nSel > 1 ? (exFmt === 'pdf' ? ` · one PDF, ${nSel} pages` : ` · ${nSel} image files`) : '');
+  $('#exGo').disabled = sheetMode && !nSel;
   $('#exCustomL').hidden = $('#exScale').value !== 'custom';
   $('#exPngOpts').hidden = exFmt !== 'png';
   $('#exStripF').hidden = !$('#exStrip').checked;
@@ -1674,8 +2111,10 @@ function updateExport() {
   const o = exOptions();
   if (!$('#exTitleIn').value) $('#exTitleIn').placeholder = o.title;
   const [aw] = fmtLen(o.bw), [ah] = fmtLen(o.bh);
-  let note = o.paperSpace ? `Layout sheet ${fmtN(o.bw, 0)} × ${fmtN(o.bh, 0)} mm.` : `Area ${aw} × ${ah}.`;
-  if (o.fit && !o.paperSpace) note += ` Fits this page at about 1:${fmtN(o.niceN, 0)}.`;
+  let note = o.paperSpace ? `Layout sheet ${fmtN(o.bw, 0)} × ${fmtN(o.bh, 0)} mm.` : o.sheet ? `Sheet frame ${aw} × ${ah}.` : `Area ${aw} × ${ah}.`;
+  if (o.sheet && $('#exPaper').value === 'auto') note += ` Matched to ${o.paperName} at ${o.scaleText}. The frame fills the page.`;
+  else if (o.fit && !o.paperSpace) note += ` Fits this page at about 1:${fmtN(o.niceN, 0)}.`;
+  if (sheetMode && nSel > 1) note += ' The preview shows the first selected sheet.';
   if (o.overflow) note += ` At 1:${fmtN(o.N, 0)} the area needs ${fmtN(o.bw * o.k, 0)} × ${fmtN(o.bh * o.k, 0)} mm, more than the page holds. The edges will be cut off. Choose a smaller scale, a bigger paper size, or Fit to page.`;
   $('#exScaleNote').innerHTML = o.overflow ? `<span class="warn">${esc(note)}</span>` : esc(note);
   const px = exFmt === 'png' ? ` · ${fmtN(Math.round(o.pw * o.dpi / 25.4))} × ${fmtN(Math.round(o.ph * o.dpi / 25.4))} px` : '';
@@ -1687,12 +2126,23 @@ function updateExport() {
     c.style.width = Math.round(o.pw * f / Math.min(devicePixelRatio || 1, 2)) + 'px';
   }, 120);
 }
-function openExport(area) {
+let lastAreaMode = '';
+function applyAreaDefaults() {
+  // sheets: paper matched to the frame, frame fills the page, no extra title strip (the sheet has its own title block)
+  const sheetMode = $('#exArea').value === 'sheets';
+  if (sheetMode === (lastAreaMode === 'sheets')) { lastAreaMode = $('#exArea').value; return; }
+  lastAreaMode = $('#exArea').value;
+  if (sheetMode) { $('#exPaper').value = 'auto'; $('#exScale').value = 'fit'; $('#exStrip').checked = false; $('#exOrient').value = 'auto'; }
+  else { if ($('#exPaper').value === 'auto') $('#exPaper').value = 'A3'; $('#exStrip').checked = true; }
+}
+function openExport(area, onlySheet) {
   if (!model) return;
-  exAreaOptions();
+  exAreaOptions(); renderExSheets();
+  if (onlySheet !== undefined) { exSheetSel = new Set([onlySheet]); renderExSheets(); area = 'sheets'; }
   if (area) $('#exArea').value = area;
   else if (curView >= 0 && model.spaces[si].kind === 'model') $('#exArea').value = 'v:' + curView;
-  else $('#exArea').value = 'view';
+  else $('#exArea').value = sheets.length && model.spaces[si].kind === 'model' ? 'sheets' : 'view';
+  lastAreaMode = ''; applyAreaDefaults();
   $('#exTitleIn').value = '';
   $('#exStatus').textContent = 'Only layers that are switched on are exported.';
   $('#exportDlg').hidden = false; updateExport();
@@ -1704,17 +2154,36 @@ $('#exClose').onclick = closeExport; $('#exCancel').onclick = closeExport;
 $('#exportDlg').addEventListener('click', (e) => { if (e.target.id === 'exportDlg') closeExport(); });
 $('#exportDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeExport(); } });
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { exFmt = b.dataset.fmt; updateExport(); });
-['exArea', 'exPaper', 'exOrient', 'exScale', 'exCustom', 'exColor', 'exLine', 'exDpi', 'exBg', 'exStrip', 'exTitleIn', 'exBy'].forEach(id => { $('#' + id).addEventListener('input', updateExport); $('#' + id).addEventListener('change', updateExport); });
+$('#exArea').addEventListener('change', applyAreaDefaults);
+$('#exSheetsList').addEventListener('change', (e) => { const i = e.target.dataset?.sh; if (i === undefined) return; e.target.checked ? exSheetSel.add(+i) : exSheetSel.delete(+i); updateExport(); });
+$('#exSheetsAll').onclick = () => { exSheetSel = new Set(sheets.map((_, i) => i)); renderExSheets(); updateExport(); };
+$('#exSheetsNone').onclick = () => { exSheetSel = new Set(); renderExSheets(); updateExport(); };
+['exArea', 'exPaper', 'exOrient', 'exScale', 'exCustom', 'exColor', 'exLine', 'exLwMode', 'exDpi', 'exBg', 'exStrip', 'exTitleIn', 'exBy'].forEach(id => { $('#' + id).addEventListener('input', updateExport); $('#' + id).addEventListener('change', updateExport); });
 $('#exBy').addEventListener('change', () => { try { localStorage.setItem('ark-by', $('#exBy').value); } catch { } });
 $('#exPick').onclick = () => { closeExport(); exportPick = true; pickRect = null; if (tool !== 'select') setTool('select'); stage.classList.add('tool-measure'); $('#hint').textContent = 'Drag a box around the area to export · Esc to cancel'; };
 $('#exGo').onclick = async () => {
-  const o = exOptions(); const btn = $('#exGo');
+  const sheetMode = $('#exArea').value === 'sheets';
+  const list = sheetMode ? exSheetList().map(i => exOptions(i)) : [exOptions()];
+  if (!list.length) return;
+  const o = list[0]; const btn = $('#exGo');
   btn.disabled = true; $('#exStatus').textContent = o.fmt === 'pdf' ? 'Building the PDF…' : 'Drawing the image…';
   await new Promise(r => setTimeout(r, 30));
   try {
     const t0 = performance.now();
-    if (o.fmt === 'pdf') { const blob = await exportPDF(o); const ok = await saveBlob(blob, fileNameFor(o, 'pdf')); $('#exStatus').textContent = ok ? `Saved ${fileNameFor(o, 'pdf')} · ${fmtN(blob.size / 1048576, 1)} MB · ${fmtN((performance.now() - t0) / 1000, 1)} s` : 'Download cancelled.'; }
-    else { const { blob, note } = await exportPNG(o); const ok = await saveBlob(blob, fileNameFor(o, 'png')); $('#exStatus').textContent = ok ? `Saved ${fileNameFor(o, 'png')} · ${fmtN(blob.size / 1048576, 1)} MB${note}` : 'Download cancelled.'; }
+    if (o.fmt === 'pdf') {
+      const name = list.length > 1 ? `${fileNameFor({ title: model.meta.fileName.replace(/\.(dwg|dxf)$/i, '') }, 'x').replace(/_.*$/, '')}_${list.length}-sheets.pdf` : fileNameFor(o, 'pdf');
+      const blob = await exportPDF(list, async (i, n) => { if (n > 1) { $('#exStatus').textContent = `Building the PDF… page ${i} of ${n}`; await new Promise(r => setTimeout(r, 0)); } });
+      const ok = await saveBlob(blob, name);
+      $('#exStatus').textContent = ok ? `Saved ${name} · ${list.length} page${list.length > 1 ? 's' : ''} · ${fmtN(blob.size / 1048576, 1)} MB · ${fmtN((performance.now() - t0) / 1000, 1)} s` : 'Download cancelled.';
+    } else {
+      let saved = 0, size = 0, note = '';
+      for (const [i, oi] of list.entries()) {
+        if (list.length > 1) { $('#exStatus').textContent = `Drawing image ${i + 1} of ${list.length}…`; await new Promise(r => setTimeout(r, 0)); }
+        const r = await exportPNG(oi); note = r.note; size += r.blob.size;
+        if (await saveBlob(r.blob, (list.length > 1 ? String(i + 1).padStart(2, '0') + '_' : '') + fileNameFor(oi, 'png'))) saved++;
+      }
+      $('#exStatus').textContent = saved ? `Saved ${saved} image${saved > 1 ? 's' : ''} · ${fmtN(size / 1048576, 1)} MB${note}` : 'Download cancelled.';
+    }
   } catch (e) { console.error(e); $('#exStatus').innerHTML = `<span class="warn">${esc(e.message || String(e))}</span>`; }
   finally { btn.disabled = false; }
 };
@@ -1735,7 +2204,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidate
 new MutationObserver(invalidate).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 updateHint(); resize();
-window.__ark = { get model() { return model; }, get analysis() { return analysis; }, get view() { return view; }, set view(v) { view = v; invalidate(); }, get lastFrame() { return lastFrame; }, setSpace, zoomTo, pick };
+window.__ark = { get model() { return model; }, get analysis() { return analysis; }, get view() { return view; }, set view(v) { view = v; invalidate(); }, get lastFrame() { return lastFrame; }, get hiMarks() { return hiMarks; }, get simMarks() { return simMarks; }, setSpace, zoomTo, pick };
 </script>
 </body>
 </html>

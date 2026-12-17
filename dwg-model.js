@@ -28,17 +28,21 @@ export function aciToRgb(i) { return i === 7 ? FG : ACI[Math.abs(i) & 255]; }
 
 // ---------- MTEXT parsing ----------
 // Returns [{text, hf}] lines, hf = height factor relative to entity height.
-export function parseMText(raw) {
+// baseH: the entity's text height, so absolute heights (\H250;) become factors of it.
+// Each line gets hf (height factor) and wf (width factor, from \W) of its first visible character.
+export function parseMText(raw, baseH, keepTrailing, baseKind) {
   if (!raw) return [];
-  const lines = []; let cur = ''; let curHf = null;
-  let h = 1; const stack = [];
-  const push = () => { lines.push({ text: cur.replace(/\s+$/, ''), hf: curHf ?? h }); cur = ''; curHf = null; };
-  const add = (s) => { if (curHf === null && s.trim()) curHf = h; cur += s; };
+  const lines = []; let cur = ''; let curHf = null, curWf = null, curMax = 0, curFk = null;
+  let h = 1, w = 1, fk = baseKind || ''; const stack = [];
+  // hf/wf: size of the line's first visible character (used to draw it).
+  // lh: the line's height = its tallest character, spaces included, as AutoCAD lays lines out.
+  const push = () => { lines.push({ text: cur.replace(/\s+$/, ''), hf: curHf ?? h, wf: curWf ?? w, lh: Math.max(curMax, curHf ?? 0) || h, fk: curFk ?? fk }); cur = ''; curHf = null; curWf = null; curMax = 0; curFk = null; };
+  const add = (s) => { if (curHf === null && s.trim()) { curHf = h; curWf = w; curFk = fk; } if (s.length) curMax = Math.max(curMax, h); cur += s; };
   let i = 0; const s = raw;
   while (i < s.length) {
     const c = s[i];
-    if (c === '{') { stack.push(h); i++; continue; }
-    if (c === '}') { if (stack.length) h = stack.pop(); i++; continue; }
+    if (c === '{') { stack.push([h, w, fk]); i++; continue; }
+    if (c === '}') { if (stack.length) [h, w, fk] = stack.pop(); i++; continue; }
     if (c === '\\' && i + 1 < s.length) {
       const k = s[i + 1];
       if (k === 'P') { push(); i += 2; continue; }
@@ -57,11 +61,13 @@ export function parseMText(raw) {
       if ('HhCcFfQqTtWwApacf'.includes(k)) {
         const end = s.indexOf(';', i);
         if (end > 0) {
-          if (k === 'H' || k === 'h') {
-            const v = s.slice(i + 2, end);
-            const n = parseFloat(v);
-            if (isFinite(n) && n > 0) h = /x$/i.test(v) ? h * n : n; // absolute heights treated as factor (best effort)
+          const v = s.slice(i + 2, end), n = parseFloat(v);
+          if ((k === 'H' || k === 'h') && isFinite(n) && n > 0) {
+            if (/x$/i.test(v)) h = h * n;                 // relative: \H0.7x;
+            else h = baseH > 0 ? n / baseH : n;           // absolute: \H250; → factor of the entity height
           }
+          if ((k === 'W' || k === 'w') && isFinite(n) && n > 0) w = /x$/i.test(v) ? w * n : n;
+          if (k === 'f') fk = 'ttf'; else if (k === 'F') fk = /\.ttf|\.ttc|\.otf/i.test(v) ? 'ttf' : 'shx';
           i = end + 1; continue;
         }
       }
@@ -71,10 +77,10 @@ export function parseMText(raw) {
     add(c); i++;
   }
   push();
-  // absolute \H values (e.g. \H250;) get mixed with factors; clamp silly results
-  for (const l of lines) { if (!(l.hf > 0.05 && l.hf < 20)) l.hf = 1; }
-  while (lines.length && !lines[lines.length - 1].text) lines.pop();
-  return lines.map(l => ({ text: cleanSpecials(l.text), hf: l.hf }));
+  for (const l of lines) { if (!(l.hf > 0.02 && l.hf < 50)) l.hf = 1; if (!(l.wf > 0.05 && l.wf < 10)) l.wf = 1; if (!(l.lh > 0.02 && l.lh < 50)) l.lh = l.hf; }
+  // AutoCAD keeps empty paragraphs at the end of MTEXT: they take up space and move bottom- and middle-anchored text up
+  if (!keepTrailing) while (lines.length && !lines[lines.length - 1].text) lines.pop();
+  return lines.map(l => ({ text: cleanSpecials(l.text), hf: l.hf, wf: l.wf, lh: l.lh, fk: l.fk }));
 }
 export function cleanSpecials(t) {
   return String(t ?? '')
@@ -113,6 +119,16 @@ export function buildModel(db, opts = {}) {
   const LTSCALE = (header.LTSCALE || 1) * (header.CELTSCALE || 1);
   const warnings = [];
 
+  // line weights, in hundredths of a mm. DWG stores an index (29 = by layer, 30 = by block, 31 = default); DXF the value itself.
+  const LW_IDX = [0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211];
+  const lwRaw = (v) => {
+    if (v === undefined || v === null) return -1;
+    if (db.lwHundredths) return v;
+    if (v === 29) return -1; if (v === 30) return -2; if (v === 31 || v < 0 || v >= LW_IDX.length) return -3;
+    return LW_IDX[v];
+  };
+  const LW_DEFAULT = (header.LWDEFAULT > 0 && header.LWDEFAULT < 300) ? header.LWDEFAULT : 25;
+
   // layers
   const layerList = (db.tables?.LAYER?.entries || []);
   const layers = []; const layerIdx = new Map();
@@ -124,7 +140,7 @@ export function buildModel(db, opts = {}) {
     const rec = {
       name, color: aciToRgb(Math.abs(ci ?? 7) || 7),
       on: L ? !(L.off || ci < 0) : true, frozen: !!(L && L.frozen), locked: !!(L && L.locked),
-      ltype: (L && L.lineType) || 'Continuous', count: 0,
+      ltype: (L && L.lineType) || 'Continuous', count: 0, lw: L ? lwRaw(L.lineweight) : -3,
     };
     layerIdx.set(name, layers.length); layers.push(rec); return layers.length - 1;
   };
@@ -159,13 +175,23 @@ export function buildModel(db, opts = {}) {
 
   // styles = (layer, colour, dash) groups
   const styles = []; const styleIdx = new Map();
-  const styleOf = (li, rgb, dash, width) => {
+  const styleOf = (li, rgb, dash, width, lw) => {
     width = width > 0 ? +width.toPrecision(4) : 0;
-    const k = li + '|' + rgb + '|' + (dash ? dash.join(',') : '') + (width ? '|w' + width : '');
+    lw = lw > 0 ? lw : 0; // plotted line weight in hundredths of a mm (0 = thinnest)
+    const k = li + '|' + rgb + '|' + (dash ? dash.join(',') : '') + (width ? '|w' + width : '') + '|l' + lw;
     let s = styleIdx.get(k);
-    if (s === undefined) { s = styles.length; styleIdx.set(k, s); styles.push(width ? { layer: li, color: rgb, dash, width } : { layer: li, color: rgb, dash }); }
+    if (s === undefined) { s = styles.length; styleIdx.set(k, s); const o = { layer: li, color: rgb, dash, lw: lw / 100 }; if (width) o.width = width; styles.push(o); }
     return s;
   };
+
+  // text styles: paragraph text takes its width factor from its style (single-line text stores its own)
+  const styleWF = new Map();
+  for (const st of db.tables?.STYLE?.entries || []) { const f = st.widthFactor ?? st.xScale ?? st.widthScaleFactor; if (f > 0.05 && f < 10) styleWF.set(String(st.name).toUpperCase(), f); }
+  const wfOfStyle = (name) => styleWF.get(String(name || 'STANDARD').toUpperCase()) || 1;
+  // font kind: Chinese in AutoCAD's SHX big fonts is about one text height wide; in TrueType fonts (宋体 etc.) about 1.4
+  const styleFK = new Map();
+  for (const st of db.tables?.STYLE?.entries || []) { const f = String(st.font || st.fontFileName || st.primaryFontFileName || ''); styleFK.set(String(st.name).toUpperCase(), /\.shx$/i.test(f) || (!/\.(ttf|ttc|otf)$/i.test(f) && !!st.bigFont) ? 'shx' : f ? 'ttf' : 'shx'); }
+  const fkOfStyle = (name) => styleFK.get(String(name || 'STANDARD').toUpperCase()) || 'shx';
 
   // blocks
   const blocks = new Map();
@@ -174,6 +200,11 @@ export function buildModel(db, opts = {}) {
   for (const b of db.tables?.BLOCK_RECORD?.entries || []) blockByHandle.set(b.handle, b);
 
   const blockCounts = new Map(); // name -> [{ent, bbox}]
+  // objects the viewer cannot draw, by kind, with where they are (for the "not drawn" report)
+  const skipped = new Map();
+  const QUIET = new Set(['VIEWPORT', 'ATTDEF', 'ATTRIB', 'SEQEND', 'VERTEX', 'XLINE', 'RAY', 'POINT']); // points are near-invisible dots in AutoCAD too
+  let curSpaceIdx = 0;
+  const skip = (kind, where) => { let r = skipped.get(kind); if (!r) skipped.set(kind, r = { n: 0, at: [] }); r.n++; if (where && r.at.length < 200) r.at.push([curSpaceIdx, where[0], where[1]]); };
 
   function resolveColor(e, ctx) {
     const ci = e.colorIndex;
@@ -397,7 +428,7 @@ export function buildModel(db, opts = {}) {
       const color = resolveColor(e, ctx);
       st.texts.push({
         x, y, r: Math.atan2(vy, vx), h, wf: (opt.wf || 1) * (sy ? sx / sy : 1), mir: det < 0,
-        lines: opt.lines, ax: opt.ax, ay: opt.ay, mw: opt.mw ? opt.mw * sx : 0, ls: opt.ls || 1,
+        lines: opt.lines, ax: opt.ax, ay: opt.ay, mw: opt.mw ? opt.mw * sx : 0, ls: opt.ls || 1, fit: opt.fit ? opt.fit * sx : 0, fm: opt.fitMode || 0,
         s: styleOf(ctx.li, color, null), e: curEnt, kind: e.type,
       });
       const est = Math.max(...opt.lines.map(l => l.text.length * (l.hf || 1))) * h * 0.6 * (opt.wf || 1);
@@ -415,12 +446,20 @@ export function buildModel(db, opts = {}) {
       // d = TEXT-like data (TEXT, or ATTRIB.text)
       const hal = d.halign || 0, val = d.valign || 0;
       const useAlign = (hal || val) && d.endPoint && (d.endPoint.x || d.endPoint.y);
-      const p = useAlign ? d.endPoint : (d.startPoint || d.insertionPoint || { x: 0, y: 0 });
-      const [ax, ay] = useAlign ? textAnchor(hal, val) : [0, 0];
+      let p = useAlign ? d.endPoint : (d.startPoint || d.insertionPoint || { x: 0, y: 0 });
+      let [ax, ay] = useAlign ? textAnchor(hal, val) : [0, 0];
+      let rot = d.rotation || 0, fit = 0, fitMode = 0;
+      // Aligned (3) and Fit (5): the text runs from the start point to the end point, on the baseline.
+      // Fit stretches only its width; Aligned scales width and height together.
+      if ((hal === 3 || hal === 5) && d.startPoint && d.endPoint) {
+        const dx = d.endPoint.x - d.startPoint.x, dy = d.endPoint.y - d.startPoint.y, L = Math.hypot(dx, dy);
+        if (L > 0) { p = d.startPoint; ax = 0; ay = 0; rot = Math.atan2(dy, dx); fit = L; fitMode = hal; }
+      }
       let lines = [{ text: cleanSpecials(d.text), hf: 1 }];
-      if (e.mtextFlag === 2 || (/\\P|\{\\/.test(d.text || ''))) lines = parseMText(d.text);
+      if (e.mtextFlag === 2 || (/\\P|\{\\/.test(d.text || ''))) lines = parseMText(d.text, d.textHeight, false, fkOfStyle(d.styleName || e.styleName));
+      else lines[0].fk = fkOfStyle(d.styleName || e.styleName);
       if (!lines.length || !lines.some(l => l.text.trim())) return;
-      addText(ocs(d, m, zOf(d.startPoint) || d.elevation || 0), { x: p.x, y: p.y, rot: d.rotation || 0, h: d.textHeight || 1, wf: d.xScale || 1, lines, ax, ay }, ctx, e);
+      addText(ocs(d, m, zOf(d.startPoint) || d.elevation || 0), { x: p.x, y: p.y, rot, h: d.textHeight || 1, wf: d.xScale || 1, lines, ax, ay, fit, fitMode }, ctx, e);
     }
 
     function emit(e, m, ctx, depth) {
@@ -430,9 +469,13 @@ export function buildModel(db, opts = {}) {
       const ltName = resolveLtype(e, { ...ctx, li });
       const ltScale = LTSCALE * (e.lineTypeScale || 1) * mscale(m);
       const dash = dashFor(ltName, ltScale);
-      const style = () => styleOf(li, color, dash);
-      const plain = () => styleOf(li, color, null);
-      const sub = { li, color, ltype: ltName, inBlock: true, inDim: ctx.inDim };
+      let lw = lwRaw(e.lineweight);
+      if (lw === -1) { lw = layers[li].lw; if (lw === -1 || lw === -2) lw = -3; }
+      if (lw === -2) lw = ctx.lw ?? -3;
+      if (lw === -3) lw = LW_DEFAULT;
+      const style = () => styleOf(li, color, dash, 0, lw);
+      const plain = () => styleOf(li, color, null, 0, lw);
+      const sub = { li, color, ltype: ltName, inBlock: true, inDim: ctx.inDim, lw };
       if (!ctx.inBlock) layers[li].count++;
       switch (e.type) {
         case 'LINE': {
@@ -451,7 +494,7 @@ export function buildModel(db, opts = {}) {
           let wd = e.constantWidth || 0;
           if (!wd && e.type === 'POLYLINE2D' && e.startWidth && e.startWidth === e.endWidth) wd = e.startWidth;
           if (!wd && verts.length && verts.every(v => (v.startWidth || 0) > 0 && v.startWidth === verts[0].startWidth && (v.endWidth ?? v.startWidth) === v.startWidth)) wd = verts[0].startWidth;
-          emitPoly(pts, false, wd > 0 ? styleOf(li, color, dash, wd * mscale(m)) : style());
+          emitPoly(pts, false, wd > 0 ? styleOf(li, color, dash, wd * mscale(m), lw) : style());
           const vv = verts.map(v => tp(mm, v.x, v.y));
           vv.forEach((p, i) => { snap(p[0], p[1], 0, li); const q = vv[i + 1] || (closed ? vv[0] : null); if (q && !verts[i].bulge) snap((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 1, li); });
           // wide polylines (constant width) → also fill
@@ -497,7 +540,7 @@ export function buildModel(db, opts = {}) {
         case 'HATCH': {
           const mm = ocs(e, m, zOf(e.elevationPoint) || e.elevation || 0);
           const rings = hatchRings(e);
-          if (!rings.length) break;
+          if (!rings.length) { skip('Hatch or fill with an unreadable boundary', e.seedPoints?.[0] ? tp(mm, e.seedPoints[0].x, e.seedPoints[0].y) : null); break; }
           const solid = e.solidFill === 1 || /^SOLID$/i.test(e.patternName || '');
           if (solid) { emitFill(rings.map(r => tpts(mm, r)), plain(), 0); break; }
           const segs = hatchPatternSegs(e, rings, 20000);
@@ -511,14 +554,14 @@ export function buildModel(db, opts = {}) {
         case 'TEXT': emitTextEnt(e, m, { ...ctx, li }, e); break;
         case 'ATTRIB': if (!(e.flags & 1)) emitTextEnt(e, m, { ...ctx, li }, e.text || {}); break;
         case 'MTEXT': {
-          const lines = parseMText(e.text);
+          const lines = parseMText(e.text, e.textHeight, true, fkOfStyle(e.styleName));
           if (!lines.length || !lines.some(l => l.text.trim())) break;
           let rot = e.rotation || 0;
           if (e.direction && (e.direction.x || e.direction.y)) rot = Math.atan2(e.direction.y, e.direction.x);
           const ap = e.attachmentPoint || 1;
           const ax = [0, 0, 0.5, 1][((ap - 1) % 3) + 1];
           const ay = ap <= 3 ? 1 : ap <= 6 ? 0.5 : 0;
-          addText(m, { x: e.insertionPoint.x, y: e.insertionPoint.y, rot, h: e.textHeight || 1, wf: 1, lines, ax, ay, mw: e.rectWidth || 0, ls: e.lineSpacing || 1, mtext: true }, { ...ctx, li }, e);
+          addText(m, { x: e.insertionPoint.x, y: e.insertionPoint.y, rot, h: e.textHeight || 1, wf: wfOfStyle(e.styleName), lines, ax, ay, mw: e.rectWidth || 0, ls: e.lineSpacing || 1, mtext: true }, { ...ctx, li }, e);
           st.texts[st.texts.length - 1] && (st.texts[st.texts.length - 1].mt = 1);
           break;
         }
@@ -552,7 +595,7 @@ export function buildModel(db, opts = {}) {
             }
           }
           if (e.textContent && e.textAnchor) {
-            const lines = parseMText(e.textContent);
+            const lines = parseMText(e.textContent, e.textHeight);
             let h = e.textHeight || 2.5; if (h < 20 && (e.contentScale || 1) > 1) h *= e.contentScale;
             addText(m, { x: e.textAnchor.x, y: e.textAnchor.y, rot: 0, h, wf: 1, lines, ax: 0, ay: 1 }, { ...ctx, li }, e);
           }
@@ -570,7 +613,7 @@ export function buildModel(db, opts = {}) {
         }
         case 'INSERT': {
           const b = blocks.get(e.name);
-          if (!b || depth >= 16) break;
+          if (!b || depth >= 16) { if (!b) skip('Block reference to a missing block', tp(m, e.insertionPoint.x, e.insertionPoint.y)); break; }
           const bp = b.basePoint || { x: 0, y: 0 };
           let base = ocs(e, m, zOf(e.insertionPoint));
           const cols = Math.max(1, e.columnCount || 1), rows = Math.max(1, e.rowCount || 1);
@@ -593,7 +636,43 @@ export function buildModel(db, opts = {}) {
           }
           break;
         }
-        default: break; // POINT, VIEWPORT, 3DSOLID, WIPEOUT, ATTDEF…
+        case '3DFACE': {
+          const c = [e.corner1, e.corner2, e.corner3, e.corner4].filter(Boolean);
+          if (c.length < 3) break;
+          const inv = e.flag || 0;
+          for (let i = 0; i < c.length; i++) {
+            if (inv & (1 << i)) continue; // invisible edge
+            const a = tp(m, c[i].x, c[i].y), b = tp(m, c[(i + 1) % c.length].x, c[(i + 1) % c.length].y);
+            if (a[0] !== b[0] || a[1] !== b[1]) emitPoly([a[0], a[1], b[0], b[1]], false, style());
+          }
+          break;
+        }
+        case 'POLYLINE3D': {
+          let vs = (e.vertices || []).filter(v => !(v.flag & 16)); // skip spline control frame
+          if (vs.length < 2) break;
+          const pts = tpts(m, vs.flatMap(v => [v.x, v.y]));
+          if (e.flag & 1) pts.push(pts[0], pts[1]);
+          emitPoly(pts, false, style());
+          vs.forEach(v => { const q = tp(m, v.x, v.y); snap(q[0], q[1], 0, li); });
+          break;
+        }
+        case 'ACAD_TABLE': case 'TABLE': {
+          // a table's lines and text live in an anonymous block, placed like a block reference
+          const b = blockByHandle.get(e.blockRecordHandle) || blocks.get(e.name);
+          if (!b || depth >= 16) { skip('Table (contents missing)', e.startPoint ? tp(m, e.startPoint.x, e.startPoint.y) : null); break; }
+          const sp0 = e.startPoint || e.insertionPoint || { x: 0, y: 0 }, dv = e.directionVector || { x: 1, y: 0 };
+          let mm = mul(ocs(e, m), T(sp0.x, sp0.y)); mm = mul(mm, R(Math.atan2(dv.y || 0, dv.x || 1)));
+          for (const c of b.entities || []) emit(c, mm, sub, depth + 1);
+          break;
+        }
+        default: {
+          if (QUIET.has(e.type)) break;
+          const names = { IMAGE: 'Raster image', OLE2FRAME: 'Pasted (OLE) object', OLEFRAME: 'Pasted (OLE) object', WIPEOUT: 'Wipeout (masking)', ACAD_PROXY_ENTITY: 'Add-on software object (proxy)', '3DSOLID': '3D solid', REGION: 'Region', BODY: 'Body', SHAPE: 'Shape', ARCALIGNEDTEXT: 'Arc-aligned text', TOLERANCE: 'Tolerance symbol', POINT: 'Point', SECTION: 'Section plane', MESH: 'Mesh', POLYLINE_PFACE: 'Polyface mesh', POLYLINE_MESH: 'Polygon mesh' };
+          const kind = (names[e.type] || e.type) + (e.type === 'ACAD_PROXY_ENTITY' && e.originalDxfName ? ' · ' + e.originalDxfName : '');
+          const p0 = e.insertionPoint || e.position || e.leftUpPoint || e.startPoint || e.center || e.corner1 || (e.vertices && e.vertices[0]);
+          skip(kind, p0 && typeof p0.x === 'number' ? tp(m, p0.x, p0.y) : null);
+          break;
+        }
       }
     }
 
@@ -629,8 +708,16 @@ export function buildModel(db, opts = {}) {
       }
       case 'CIRCLE': info.push(['Center', P(e.center), 'pt'], ['Radius', e.radius, 'len'], ['Diameter', e.radius * 2, 'len'], ['Area', Math.PI * e.radius * e.radius, 'area']); break;
       case 'ARC': { let sw = e.endAngle - e.startAngle; while (sw <= 0) sw += Math.PI * 2; info.push(['Center', P(e.center), 'pt'], ['Radius', e.radius, 'len'], ['Start angle', e.startAngle, 'ang'], ['End angle', e.endAngle, 'ang'], ['Arc length', sw * e.radius, 'len']); break; }
-      case 'TEXT': info.push(['Text', cleanSpecials(e.text), 's'], ['Height', e.textHeight, 'len'], ['Style', e.styleName || '', 's']); break;
-      case 'MTEXT': info.push(['Text', parseMText(e.text).map(l => l.text).join('\n'), 's'], ['Height', e.textHeight, 'len'], ['Style', e.styleName || '', 's']); break;
+      case 'TEXT': info.push(['Text', cleanSpecials(e.text), 's'], ['Height', e.textHeight, 'len'], ['Style', e.styleName || '', 's'], ['Justify', (['Left', 'Center', 'Right', 'Aligned', 'Middle', 'Fit'][e.halign || 0] || 'Left') + (e.valign ? ' · ' + ['Baseline', 'Bottom', 'Middle', 'Top'][e.valign] : ''), 's'], ['Width factor', e.xScale ?? 1, 'n']); break;
+      case 'MTEXT': {
+        const ls = parseMText(e.text, e.textHeight, true);
+        info.push(['Text', ls.map(l => l.text).join('\n').trimEnd(), 's'], ['Height', e.textHeight, 'len'], ['Style', e.styleName || '', 's'],
+          ['Attachment', ['', 'Top left', 'Top center', 'Top right', 'Middle left', 'Middle center', 'Middle right', 'Bottom left', 'Bottom center', 'Bottom right'][e.attachmentPoint || 1] || String(e.attachmentPoint), 's'],
+          ['Lines', ls.length + (ls.length && !ls[ls.length - 1].text ? ' (ends with empty line)' : ''), 's'],
+          ['Box width', e.rectWidth || 0, 'len'], ['Position', P(e.insertionPoint), 'pt'],
+          ['Codes', String(e.text || '').slice(0, 300), 's']);
+        break;
+      }
       case 'INSERT': {
         info.push(['Block', e.name, 's'], ['Position', P(e.insertionPoint), 'pt'], ['Scale', `${+(e.xScale ?? 1).toFixed(4)} × ${+(e.yScale ?? 1).toFixed(4)}`, 's'], ['Rotation', e.rotation || 0, 'ang']);
         for (const a of e.attribs || []) info.push([a.tag || 'Attribute', cleanSpecials(a.text?.text ?? ''), 's', 'attr']);
@@ -653,6 +740,7 @@ export function buildModel(db, opts = {}) {
   const msHandle = msBR?.handle;
   const modelEnts = db.entities.filter(e => !msHandle || e.ownerBlockRecordSoftId === msHandle);
   const spaces = [];
+  curSpaceIdx = 0;
   const model = flattenSpace(modelEnts);
   spaces.push({ name: 'Model', kind: 'model', ...model });
 
@@ -661,6 +749,7 @@ export function buildModel(db, opts = {}) {
   for (const L of layoutObjs) {
     const br = blockByHandle.get(L.paperSpaceTableId);
     const ents = br?.entities || [];
+    curSpaceIdx = spaces.length;
     const sp = flattenSpace(ents);
     const vps = sp.viewports.filter(v => v.viewportId !== 1 && v.status !== 0).map(v => ({
       cx: v.viewportCenter.x, cy: v.viewportCenter.y, w: v.width, h: v.height,
@@ -683,6 +772,18 @@ export function buildModel(db, opts = {}) {
     const f2 = [Infinity, Infinity, -Infinity, -Infinity];
     for (const b of bs) { const x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2; if (x >= fit[0] && x <= fit[2] && y >= fit[1] && y <= fit[3]) { f2[0] = Math.min(f2[0], b[0]); f2[1] = Math.min(f2[1], b[1]); f2[2] = Math.max(f2[2], b[2]); f2[3] = Math.max(f2[3], b[3]); } }
     if (f2[0] <= f2[2]) fit = f2;
+    // grow back outward: anything close to the main drawing belongs to it (a cover sheet with few objects,
+    // a sparse edge sheet); only objects far away from everything (stray copies) stay out
+    for (let pass = 0; pass < 8; pass++) {
+      const gap = Math.max(fit[2] - fit[0], fit[3] - fit[1]) * 0.1; let grew = false;
+      for (const b of bs) {
+        if (b[0] >= fit[0] && b[1] >= fit[1] && b[2] <= fit[2] && b[3] <= fit[3]) continue;
+        if (b[2] < fit[0] - gap || b[0] > fit[2] + gap || b[3] < fit[1] - gap || b[1] > fit[3] + gap) continue;
+        if (Math.max(b[2] - b[0], b[3] - b[1]) > gap * 20) continue; // a huge object (e.g. a construction line) does not drag the view
+        fit = [Math.min(fit[0], b[0]), Math.min(fit[1], b[1]), Math.max(fit[2], b[2]), Math.max(fit[3], b[3])]; grew = true;
+      }
+      if (!grew) break;
+    }
     return { full, fit };
   };
   const mb = robust(spaces[0].ents) || { full: [0, 0, 1000, 1000], fit: [0, 0, 1000, 1000] };
@@ -719,6 +820,7 @@ export function buildModel(db, opts = {}) {
   }
   // block instance bboxes → shift
   for (const b of out.blocks) for (const it of b.list) it.bb = [it.bb[0] - origin[0], it.bb[1] - origin[1], it.bb[2] - origin[0], it.bb[3] - origin[1]];
+  out.skipped = [...skipped.entries()].map(([kind, r]) => ({ kind, n: r.n, at: r.at.map(([si, x, y]) => si === 0 ? [si, x - origin[0], y - origin[1]] : [si, x, y]) })).sort((a, b) => b.n - a.n);
   out.meta.ms = Date.now() - t0;
   return out;
 }
@@ -854,4 +956,96 @@ export function analyze(model, measure) {
     rooms.push({ name, area, view, ti: t.i, x: t.x, y: t.y, raw: joined });
   }
   return { views: dedup, rooms, islands: islands.length };
+}
+
+// A drawing sheet has a margin border just inside its frame, or a full-length divider near one edge
+// (the line that separates the title block). Plain rectangles that group drawings have neither.
+function hasTitleBlock(sp, c, B) {
+  const w = B[2] - B[0], h = B[3] - B[1], tol = Math.max(w, h) * 0.005;
+  const test = (x0, y0, x1, y1) => {
+    if (x0 < B[0] - tol || y0 < B[1] - tol || x1 > B[2] + tol || y1 > B[3] + tol) return false;
+    const bw = x1 - x0, bh = y1 - y0;
+    const onEdge = Math.abs(x0 - B[0]) < tol && Math.abs(x1 - B[2]) < tol && Math.abs(y0 - B[1]) < tol && Math.abs(y1 - B[3]) < tol;
+    if (onEdge) return false; // the frame itself
+    if (bw >= 0.85 * w && bh >= 0.85 * h) return true; // margin border
+    if (bh >= 0.85 * h && bw <= 0.02 * w && Math.min(x0 - B[0], B[2] - x1) < 0.3 * w && Math.min(x0 - B[0], B[2] - x1) > tol) return true; // vertical divider
+    if (bw >= 0.85 * w && bh <= 0.02 * h && Math.min(y0 - B[1], B[3] - y1) < 0.3 * h && Math.min(y0 - B[1], B[3] - y1) > tol) return true; // horizontal divider
+    return false;
+  };
+  const polyBox = (p) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let q = sp.polyStart[p] * 2; q < sp.polyStart[p + 1] * 2; q += 2) { const x = sp.xy[q], y = sp.xy[q + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0, y0, x1, y1]; };
+  const own = sp.ents[c.k];
+  for (let p = own.p0; p < own.p1; p++) if (test(...polyBox(p))) return true;
+  for (const e of sp.ents) {
+    if (e === own || !e.b || e.t === 'TEXT' || e.t === 'MTEXT' || e.p1 <= e.p0) continue;
+    const b = e.b; if (b[0] < B[0] - tol || b[1] < B[1] - tol || b[2] > B[2] + tol || b[3] > B[3] + tol) continue;
+    if (b[2] - b[0] < 0.85 * w && b[3] - b[1] < 0.85 * h) continue;
+    if (e.t === 'INSERT') { for (let p = e.p0; p < e.p1; p++) if (test(...polyBox(p))) return true; }
+    else if (test(...b)) return true;
+  }
+  return false;
+}
+
+// ---------- sheets: framed drawing sheets laid out in model space ----------
+// A sheet is a rectangular frame (closed polyline, or a title-block INSERT whose outline is a rectangle)
+// with a standard paper proportion (ISO A-series, ANSI or ARCH) that has drawing content inside it.
+const PAPER_RATIOS = [Math.SQRT2, 11 / 8.5, 17 / 11, 4 / 3, 1.5, 1.4];
+export function detectSheets(model) {
+  const sp = model.spaces[0]; if (!sp) return [];
+  const hs = sp.texts.map(t => t.h).sort((a, b) => a - b);
+  const medH = hs[hs.length >> 1] || 1;
+  const cands = [];
+  sp.ents.forEach((e, k) => {
+    if (!e.b || !['LWPOLYLINE', 'POLYLINE2D', 'INSERT'].includes(e.t) || e.p1 <= e.p0) return;
+    if (e.t === 'INSERT' && e.p1 - e.p0 > 30000) return;
+    // geometry-only extents (attribute text can stick out of a title block)
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let p = e.p0; p < e.p1; p++) for (let q = sp.polyStart[p] * 2; q < sp.polyStart[p + 1] * 2; q += 2) {
+      const x = sp.xy[q], y = sp.xy[q + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    const w = x1 - x0, h = y1 - y0; if (!(w > 0 && h > 0)) return;
+    if (Math.min(w, h) < medH * 25) return;
+    const r = Math.max(w, h) / Math.min(w, h);
+    if (!PAPER_RATIOS.some(R => Math.abs(r / R - 1) < 0.025)) return;
+    // how much of the outline is drawn along the four edges
+    const tol = Math.max(w, h) * 0.003; let along = 0;
+    for (let p = e.p0; p < e.p1; p++) for (let q = sp.polyStart[p] * 2; q < sp.polyStart[p + 1] * 2 - 2; q += 2) {
+      const ax = sp.xy[q], ay = sp.xy[q + 1], bx = sp.xy[q + 2], by = sp.xy[q + 3];
+      const onX = (v) => Math.abs(v - x0) < tol ? 1 : Math.abs(v - x1) < tol ? 2 : 0, onY = (v) => Math.abs(v - y0) < tol ? 1 : Math.abs(v - y1) < tol ? 2 : 0;
+      if ((onX(ax) && onX(ax) === onX(bx)) || (onY(ay) && onY(ay) === onY(by))) along += Math.hypot(bx - ax, by - ay);
+    }
+    if (along < 2 * (w + h) * 0.9) return;
+    cands.push({ k, box: [x0, y0, x1, y1], area: w * h });
+  });
+  // keep the outermost frame where frames nest or overlap (paper edge vs. margin border)
+  cands.sort((a, b) => b.area - a.area);
+  const kept = [];
+  const ov = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  for (const c of cands) if (!kept.some(o => ov(o.box, c.box) > c.area * 0.6)) kept.push(c);
+  // must hold some drawing content
+  const sheets = [];
+  for (const c of kept) {
+    const b = c.box; let n = 0;
+    for (const e of sp.ents) { if (!e.b) continue; const x = (e.b[0] + e.b[2]) / 2, y = (e.b[1] + e.b[3]) / 2; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) n++; }
+    if (n < 6) continue; // cover pages hold only a frame, a border and a few lines of text
+    if (!hasTitleBlock(sp, c, b)) continue;
+    // name: the largest text on the sheet, preferring text outside the title-block bands at the right and bottom
+    const w = b[2] - b[0], h = b[3] - b[1]; let best = null, bestS = 0, any = null, anyS = 0;
+    for (const t of sp.texts) {
+      if (t.x < b[0] || t.x > b[2] || t.y < b[1] || t.y > b[3]) continue;
+      const str = t.lines.map(l => l.text).join(' ').replace(/\s+/g, ' ').trim(); if (!str || str.length > 80) continue;
+      const s = t.h * Math.max(...t.lines.map(l => l.hf || 1));
+      if (s > anyS) { anyS = s; any = str; }
+      // skip grid bubbles and other one- or two-character labels (A, B, 1, d')
+      if (str.replace(/\s/g, '').length >= 3 && t.x < b[2] - w * 0.18 && t.y > b[1] + h * 0.12 && s > bestS) { bestS = s; best = str; }
+    }
+    sheets.push({ k: c.k, box: b, name: best || any || '' });
+  }
+  // reading order: rows from the top, then left to right
+  sheets.sort((a, b) => {
+    const ha = a.box[3] - a.box[1], hb = b.box[3] - b.box[1];
+    const ca = (a.box[1] + a.box[3]) / 2, cb = (b.box[1] + b.box[3]) / 2;
+    return Math.abs(ca - cb) > Math.min(ha, hb) * 0.5 ? cb - ca : a.box[0] - b.box[0];
+  });
+  sheets.forEach((s, i) => { s.n = i + 1; if (!s.name) s.name = 'Sheet ' + (i + 1); });
+  return sheets;
 }
